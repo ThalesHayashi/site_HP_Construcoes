@@ -1,0 +1,42 @@
+import React, { useState } from "react";
+import ArrowIcon from "./ArrowIcon.jsx";
+
+function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  function closeMenu() {
+    setMenuOpen(false);
+  }
+
+  return (
+    <header className="site-header">
+      <div className="container header-inner">
+        <a className="brand" href="#inicio" aria-label="HP Construções, início">
+          <img src="/hp-logo.png" alt="HP Construções" />
+        </a>
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          <span />
+          <span />
+        </button>
+        <nav
+          className={menuOpen ? "main-nav nav-open" : "main-nav"}
+          aria-label="Navegação principal"
+        >
+          <a href="#terreno" onClick={closeMenu}>O terreno</a>
+          <a href="#duvidas" onClick={closeMenu}>Dúvidas</a>
+          <a className="nav-cta" href="#contato" onClick={closeMenu}>
+            Falar com a HP <ArrowIcon />
+          </a>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+export default Header;

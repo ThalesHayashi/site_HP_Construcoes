@@ -1,0 +1,17 @@
+import React from "react";
+
+function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="container footer-inner">
+        <a href="#inicio" aria-label="Voltar ao início">
+          <img src="/hp-logo.png" alt="HP Construções" />
+        </a>
+        <span>Limpeza de terrenos · HP Construções</span>
+        <a className="back-top" href="#inicio">Voltar ao início ↑</a>
+      </div>
+    </footer>
+  );
+}
+
+export default Footer;
