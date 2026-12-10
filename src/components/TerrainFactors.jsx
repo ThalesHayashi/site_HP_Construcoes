@@ -1,4 +1,5 @@
 import React from "react";
+import "./TerrainFactors.css";
 
 const factors = [
   {

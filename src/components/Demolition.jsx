@@ -1,5 +1,6 @@
 import React from "react";
 import ArrowIcon from "./ArrowIcon.jsx";
+import "./Demolition.css";
 
 function Demolition() {
   return (

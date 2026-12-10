@@ -1,0 +1,137 @@
+.demolition {
+  position: relative;
+  min-height: 430px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background-color: #e9e5db;
+  background-image:
+    linear-gradient(90deg, #e9e5db 0%, rgb(233 229 219 / 96%) 34%, rgb(233 229 219 / 58%) 70%, rgb(233 229 219 / 28%) 100%),
+    url("/watercolor-buildings.svg");
+  background-position: center, right center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.demolition-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+  padding-top: 85px;
+  padding-bottom: 85px;
+}
+
+.demolition-copy {
+  max-width: 550px;
+}
+
+.demolition-copy h2 {
+  margin-bottom: 18px;
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(42px, 5vw, 64px);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 1.04;
+}
+
+.demolition-copy > p:not(.eyebrow) {
+  max-width: 410px;
+  margin-bottom: 26px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.demolition-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #8b6d31;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.demolition-link .arrow-icon {
+  width: 17px;
+  height: 17px;
+  transition: transform 160ms ease;
+}
+
+.demolition-link:hover .arrow-icon {
+  transform: translateX(4px);
+}
+
+.demolition-mark {
+  min-width: 150px;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid rgb(36 33 29 / 55%);
+  color: var(--ink);
+  transform: rotate(4deg);
+}
+
+.demolition-mark span {
+  color: #8b6d31;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.demolition-mark strong {
+  font-family: "Manrope", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+
+@media (max-width: 850px) {
+  .demolition-mark {
+    min-width: 125px;
+    min-height: 125px;
+  }
+}
+
+@media (max-width: 620px) {
+  .demolition {
+    min-height: 0;
+    background-image:
+      linear-gradient(180deg, #e9e5db 0%, rgb(233 229 219 / 91%) 48%, rgb(233 229 219 / 71%) 100%),
+      url("/watercolor-buildings.svg");
+    background-position: center, 65% bottom;
+    background-size: cover, auto 100%;
+  }
+
+  .demolition-inner {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 27px;
+    padding-top: 72px;
+    padding-bottom: 76px;
+  }
+
+  .demolition-copy h2 {
+    font-size: 43px;
+  }
+
+  .demolition-mark {
+    min-width: 98px;
+    min-height: 98px;
+    align-self: flex-end;
+    margin-top: -6px;
+  }
+
+  .demolition-mark span {
+    font-size: 7px;
+  }
+
+  .demolition-mark strong {
+    font-size: 9px;
+  }
+}
