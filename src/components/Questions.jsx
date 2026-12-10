@@ -13,6 +13,10 @@ const questions = [
     question: "A limpeza é só para quem vai construir?",
     answer: "Não. Você pode querer liberar espaço, organizar o lote ou preparar o local para uma obra.",
   },
+  {
+    question: "A HP também faz demolições?",
+    answer: "Sim. Conte onde fica a construção e o que precisa ser demolido para conversar sobre o serviço.",
+  },
 ];
 
 function Questions() {

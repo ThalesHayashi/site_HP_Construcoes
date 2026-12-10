@@ -6,16 +6,16 @@ function Contact() {
     <section className="contact" id="contato">
       <div className="container contact-inner">
         <div>
-          <p className="eyebrow">LIMPEZA DE TERRENO · HP CONSTRUÇÕES</p>
-          <h2>Seu lote está<br />precisando de cuidado?</h2>
+          <p className="eyebrow">HP CONSTRUÇÕES</p>
+          <h2>Limpeza ou<br />demolição?</h2>
         </div>
         <div className="contact-action">
-          <p>Conta pra gente onde fica e o que precisa ser feito.</p>
+          <p>Conta pra gente onde fica e o que você precisa fazer.</p>
           <a
             className="button button-light"
-            href="mailto:?subject=Or%C3%A7amento%20-%20limpeza%20de%20terreno&body=Ol%C3%A1%2C%20gostaria%20de%20conversar%20sobre%20a%20limpeza%20de%20um%20terreno."
+            href="mailto:?subject=Or%C3%A7amento%20-%20HP%20Constru%C3%A7%C3%B5es&body=Ol%C3%A1%2C%20gostaria%20de%20conversar%20sobre%20um%20servi%C3%A7o."
           >
-            Falar sobre meu terreno <ArrowIcon />
+            Falar com a HP <ArrowIcon />
           </a>
         </div>
       </div>

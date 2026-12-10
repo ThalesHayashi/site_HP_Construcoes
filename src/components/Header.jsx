@@ -29,6 +29,7 @@ function Header() {
           aria-label="Navegação principal"
         >
           <a href="#terreno" onClick={closeMenu}>O terreno</a>
+          <a href="#demolicoes" onClick={closeMenu}>Demolições</a>
           <a href="#duvidas" onClick={closeMenu}>Dúvidas</a>
           <a className="nav-cta" href="#contato" onClick={closeMenu}>
             Falar com a HP <ArrowIcon />

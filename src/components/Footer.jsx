@@ -7,7 +7,7 @@ function Footer() {
         <a href="#inicio" aria-label="Voltar ao início">
           <img src="/hp-logo.png" alt="HP Construções" />
         </a>
-        <span>Limpeza de terrenos · HP Construções</span>
+        <span>Construções · Demolições · Limpeza de terrenos</span>
         <a className="back-top" href="#inicio">Voltar ao início ↑</a>
       </div>
     </footer>
