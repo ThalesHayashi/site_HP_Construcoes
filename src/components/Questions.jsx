@@ -3,20 +3,20 @@ import "./Questions.css";
 
 const questions = [
   {
-    question: "Não sei a metragem do terreno. E agora?",
-    answer: "Pode mandar uma estimativa ou uma foto. Não precisa ter a medida exata para começar a conversa.",
+    question: "Não sei a área do terreno. Posso solicitar mesmo assim?",
+    answer: "Pode. Indique uma estimativa aproximada ou descreva o tamanho do local; a medida exacta pode ser confirmada posteriormente.",
   },
   {
     question: "Que fotos ajudam?",
-    answer: "Uma foto mais aberta do lote e outra da entrada ajudam a mostrar a vegetação e o acesso.",
+    answer: "Uma fotografia geral do terreno e outra da entrada ajudam a mostrar a vegetação e as condições de acesso.",
   },
   {
-    question: "A limpeza é só para quem vai construir?",
-    answer: "Não. Você pode querer liberar espaço, organizar o lote ou preparar o local para uma obra.",
+    question: "A limpeza destina-se apenas a quem pretende construir?",
+    answer: "Não. Pode ser para libertar espaço, reorganizar o terreno ou preparar o local para uma obra.",
   },
   {
     question: "A HP também faz demolições?",
-    answer: "Sim. Conte onde fica a construção e o que precisa ser demolido para conversar sobre o serviço.",
+    answer: "Sim. Indique onde se encontra a construção e o que precisa ser demolido para falarmos sobre o serviço.",
   },
 ];
 

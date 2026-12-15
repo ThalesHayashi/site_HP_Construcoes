@@ -56,6 +56,43 @@
   padding-top: 25px;
 }
 
+.quote-progress {
+  margin-top: 22px;
+  padding: 14px 16px 15px;
+  border: 1px solid var(--rule);
+  background: #eeece4;
+}
+
+.quote-progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 9px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.quote-progress-label strong {
+  color: #8b6d31;
+  font-size: 9px;
+}
+
+.quote-progress-track {
+  height: 4px;
+  overflow: hidden;
+  background: #d8d4c8;
+}
+
+.quote-progress-track span {
+  height: 100%;
+  display: block;
+  background: #8b6d31;
+  transition: width 220ms ease;
+}
+
 .client-type {
   margin: 0 0 23px;
   padding: 0;

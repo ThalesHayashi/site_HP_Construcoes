@@ -7,13 +7,13 @@ function Demolition() {
     <section className="demolition" id="demolicoes">
       <div className="container demolition-inner">
         <div className="demolition-copy">
-          <p className="eyebrow">OUTRO SERVIÇO DA HP</p>
-          <h2>Também fazemos<br />demolições.</h2>
+          <p className="eyebrow">MAIS UM SERVIÇO HP</p>
+          <h2>Para abrir espaço,<br />a HP resolve.</h2>
           <p>
-            Precisa remover uma construção? Conte pra gente o que precisa ser demolido e onde fica.
+            Demolição, remoção de entulho e preparação do terreno para a próxima etapa.
           </p>
           <a className="demolition-link" href="#contato">
-            Conversar sobre demolição <ArrowIcon />
+            Falar sobre demolição <ArrowIcon />
           </a>
         </div>
         <div className="demolition-mark" aria-hidden="true">

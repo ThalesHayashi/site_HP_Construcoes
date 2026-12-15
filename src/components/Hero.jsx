@@ -10,27 +10,38 @@ function Hero() {
       <span className="hero-photo-caption">IMAGEM ILUSTRATIVA</span>
       <div className="container hero-inner">
         <div className="hero-copy">
-          <p className="eyebrow">HP CONSTRUÇÕES <span>/</span> LIMPEZA DE TERRENO</p>
+          <p className="eyebrow">HP CONSTRUÇÕES <span>/</span> LIMPEZA E PREPARAÇÃO</p>
           <h1>
-            O mato
+            O seu terreno
             <br />
-            <span>tomou conta?</span>
+            <span>pronto para avançar.</span>
           </h1>
           <p className="hero-description">
-            A HP limpa seu terreno para você colocar o lote em ordem ou seguir com a obra.
+            Limpamos, nivelamos e removemos o que atrapalha para o seu projecto começar da melhor forma.
           </p>
-          <a className="button" href="#contato">
-            Quero um orçamento <ArrowIcon />
-          </a>
+          <div className="hero-actions">
+            <a className="button" href="#contato">
+              Solicitar orçamento <ArrowIcon />
+            </a>
+            <a className="hero-secondary" href="#terreno">
+              Conhecer os serviços
+              <span aria-hidden="true">↓</span>
+            </a>
+          </div>
         </div>
-        <div className="hero-stamp" aria-hidden="true">
-          <span>TERRENO</span>
+        <a className="hero-stamp" href="#orcamento" aria-label="Começar um pedido de orçamento">
+          <span>COMECE AQUI</span>
           <strong>01</strong>
-          <span>LIMPEZA</span>
-        </div>
+          <span>PEDIDO</span>
+        </a>
       </div>
       <div className="hero-bottom">
-        <span>UM BOM COMEÇO É MOSTRAR COMO ESTÁ O LOCAL</span>
+        <span>O QUE PRECISA RESOLVER?</span>
+        <nav className="hero-services" aria-label="Serviços em destaque">
+          <a href="#terreno">Limpeza</a>
+          <a href="#terreno">Nivelamento</a>
+          <a href="#demolicoes">Demolição</a>
+        </nav>
         <a href="#orcamento" aria-label="Veja o que ajuda no orçamento">↓</a>
       </div>
     </section>

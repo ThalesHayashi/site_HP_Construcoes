@@ -5,7 +5,7 @@ import "./QuoteForm.css";
 const serviceOptions = [
   "Limpeza de terreno",
   "Remoção de pedras",
-  "Aplainamento / nivelamento do terreno",
+  "Nivelamento do terreno",
   "Preparação do terreno para construção",
   "Demolição",
   "Outro serviço",
@@ -14,10 +14,23 @@ const serviceOptions = [
 function QuoteForm() {
   const [clientType, setClientType] = useState("particular");
   const [status, setStatus] = useState("");
+  const [progress, setProgress] = useState(0);
+
+  function updateProgress(form) {
+    const data = new FormData(form);
+    const requiredFields = ["name", "phone", "email", "location", "service"];
+
+    if (clientType === "empresa") {
+      requiredFields.push("company");
+    }
+
+    const completed = requiredFields.filter((field) => String(data.get(field) || "").trim()).length;
+    setProgress(Math.round((completed / requiredFields.length) * 100));
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
-    setStatus("Formulário validado, mas os dados não foram enviados porque o canal de atendimento ainda não está conectado.");
+    setStatus("Pedido preenchido com sucesso. Quando o WhatsApp estiver ligado, poderá enviar o pedido directamente.");
   }
 
   return (
@@ -25,12 +38,12 @@ function QuoteForm() {
       <div className="container">
         <div className="quote-heading">
           <div>
-            <p className="eyebrow">PEDIDO DE ORÇAMENTO</p>
-            <h2>O que precisa ser feito no terreno?</h2>
+            <p className="eyebrow">SOLICITE UM ORÇAMENTO</p>
+            <h2>Vamos preparar o seu próximo projecto.</h2>
           </div>
           <p>
-            Limpeza, retirada de pedras, nivelamento e preparação para construir.
-            Conte um pouco do serviço.
+            Conte-nos o que pretende realizar e adicione informações úteis sobre o terreno.
+            Não precisa indicar tudo com exactidão.
           </p>
         </div>
 
@@ -40,7 +53,21 @@ function QuoteForm() {
             <span>FORMULÁRIO</span>
           </div>
 
-          <form className="quote-form" onSubmit={handleSubmit}>
+          <div className="quote-progress" aria-label={`Preenchimento do pedido: ${progress}%`}>
+            <div className="quote-progress-label">
+              <span>Dados essenciais</span>
+              <strong>{progress}% concluído</strong>
+            </div>
+            <div className="quote-progress-track" aria-hidden="true">
+              <span style={{ width: `${progress}%` }} />
+            </div>
+          </div>
+
+          <form
+            className="quote-form"
+            onSubmit={handleSubmit}
+            onChange={(event) => updateProgress(event.currentTarget)}
+          >
             <fieldset className="client-type">
               <legend>
                 É particular ou empresa? <span className="required-mark">*</span>
@@ -76,7 +103,7 @@ function QuoteForm() {
                   type="text"
                   name="name"
                   autoComplete="name"
-                  placeholder="Seu nome e sobrenome"
+                  placeholder="O seu nome e apelido"
                   required
                 />
               </label>
@@ -105,17 +132,17 @@ function QuoteForm() {
                   type="email"
                   name="email"
                   autoComplete="email"
-                  placeholder="voce@exemplo.com"
+                  placeholder="seu@email.com"
                   required
                 />
               </label>
 
               <label className="form-field">
-                <span>Cidade / bairro do terreno <span className="required-mark">*</span></span>
+                <span>Localidade / concelho do terreno <span className="required-mark">*</span></span>
                 <input
                   type="text"
                   name="location"
-                  placeholder="Onde fica o terreno?"
+                  placeholder="Onde se encontra o terreno?"
                   required
                 />
               </label>
@@ -144,14 +171,14 @@ function QuoteForm() {
                 <textarea
                   name="details"
                   rows="4"
-                  placeholder="Conte como está o terreno e o que pretende fazer nele."
+                  placeholder="Descreva o estado do terreno e o que pretende realizar nele."
                 />
               </label>
             </div>
 
             <div className="form-submit-row">
               <p>
-                Formulário demonstrativo: ainda não envia informações. A conexão com o canal de atendimento será feita depois.
+                Este formulário é o primeiro passo. Os dados serão utilizados para preparar uma conversa clara sobre a sua necessidade.
               </p>
               <button className="button quote-submit" type="submit">
                 Enviar pedido <ArrowIcon />

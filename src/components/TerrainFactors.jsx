@@ -5,17 +5,17 @@ const factors = [
   {
     number: "01",
     title: "Tamanho",
-    description: "Uma estimativa da área já ajuda a ter noção do terreno.",
+    description: "A área aproximada ajuda a estimar a equipa, o prazo e os equipamentos necessários.",
   },
   {
     number: "02",
     title: "Vegetação",
-    description: "Conte como está o mato: baixo, alto ou mais fechado.",
+    description: "Vegetação baixa, árvores ou mato denso: indique-nos o que precisa ser removido.",
   },
   {
     number: "03",
     title: "Acesso",
-    description: "Portão, rampa ou passagem estreita? Vale avisar.",
+    description: "A entrada, o espaço de manobra e eventuais limitações ajudam no planeamento.",
   },
 ];
 
@@ -25,11 +25,11 @@ function TerrainFactors() {
       <div className="container">
         <div className="factors-heading">
           <div>
-            <p className="eyebrow">CADA LOTE TEM SEU JEITO</p>
-            <h2>O que tem aí<br />também conta.</h2>
+            <p className="eyebrow">CADA TERRENO TEM AS SUAS PARTICULARIDADES</p>
+            <h2>As características<br />do terreno contam.</h2>
           </div>
           <p>
-            Tamanho, vegetação e acesso ajudam a entender o serviço antes de falar de orçamento.
+            O tamanho, a vegetação e o acesso ajudam a perceber o serviço antes de avançar com o orçamento.
           </p>
         </div>
         <div className="factor-list">

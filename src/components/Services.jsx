@@ -6,20 +6,20 @@ function Services() {
     <section className="ground-info" id="orcamento">
       <div className="container ground-inner">
         <div className="ground-copy">
-          <p className="eyebrow">PRA COMEÇAR A CONVERSA</p>
-          <h2>Mostra pra gente<br />como está o terreno.</h2>
+          <p className="eyebrow">COMO COMEÇAR</p>
+          <h2>Todo o projecto começa<br />com uma boa fotografia.</h2>
           <p>
-            Uma foto e uma ideia do que você precisa já ajudam a entender por onde começar.
+            Uma fotografia atual do terreno ajuda a HP a perceber o local e a indicar a solução adequada.
           </p>
         </div>
         <div className="ground-note">
-          <span className="note-heading">SE TIVER À MÃO, MANDE TAMBÉM</span>
+          <span className="note-heading">SE TIVER À MÃO, ENVIE TAMBÉM</span>
           <ul>
-            <li><span>01</span> Bairro ou cidade</li>
+            <li><span>01</span> Localidade ou concelho</li>
             <li><span>02</span> Tamanho aproximado</li>
-            <li><span>03</span> O que pretende fazer no local</li>
+            <li><span>03</span> O que pretende realizar no local</li>
           </ul>
-          <p>Não precisa medir certinho. Uma estimativa já serve.</p>
+          <p>Não precisa indicar a medida exacta. Uma estimativa é suficiente.</p>
         </div>
       </div>
     </section>
