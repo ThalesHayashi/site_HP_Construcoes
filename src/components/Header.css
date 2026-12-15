@@ -17,13 +17,15 @@
   height: 112px;
   display: flex;
   align-items: center;
-  overflow: hidden;
+  justify-content: flex-start;
 }
 
 .brand img {
-  width: 100%;
-  height: auto;
+  width: 154px;
+  height: 112px;
   display: block;
+  object-fit: contain;
+  object-position: left center;
 }
 
 .main-nav {
@@ -67,6 +69,11 @@
   }
 
   .brand {
+    width: 120px;
+    height: 88px;
+  }
+
+  .brand img {
     width: 120px;
     height: 88px;
   }

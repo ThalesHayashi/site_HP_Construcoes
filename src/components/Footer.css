@@ -13,8 +13,9 @@
 
 .footer-inner img {
   width: 94px;
-  height: auto;
+  height: 94px;
   display: block;
+  object-fit: contain;
 }
 
 .footer-inner span,
@@ -34,6 +35,7 @@
 
   .footer-inner img {
     width: 96px;
+    height: 88px;
   }
 
   .footer-inner span {
