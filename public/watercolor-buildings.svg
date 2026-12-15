@@ -22,33 +22,82 @@
   </g>
 
   <g opacity=".72" stroke="#77776b" stroke-width="3" stroke-linejoin="round">
+    <!-- Casa intacta ao fundo -->
     <path d="M91 480V300l77-52 78 52v180H91Z" fill="url(#buildingColor)"/>
     <path d="m79 302 89-66 89 66" fill="#c7c1af"/>
     <path d="M118 323h24v34h-24zm75 0h24v34h-24zm-75 66h24v34h-24zm75 0h24v34h-24z" fill="#8d917f" stroke="none"/>
 
+    <!-- Prédio com fachada parcialmente derrubada -->
     <path d="M286 480V214h143v266H286Z" fill="url(#buildingColor)"/>
     <path d="m274 220 83-45 84 45" fill="#c4bca9"/>
-    <path d="M310 245h27v38h-27zm68 0h27v38h-27zm-68 69h27v38h-27zm68 0h27v38h-27zm-68 69h27v38h-27zm68 0h27v38h-27z" fill="#929485" stroke="none"/>
+    <path d="m286 214 143 0-10 42H296Z" fill="#b3ae9b"/>
+    <path d="M310 275h27v38h-27zm68 0h27v38h-27zm-68 69h27v38h-27zm68 0h27v38h-27zm-68 69h27v38h-27z" fill="#929485" stroke="none"/>
+    <path d="M405 480v-68l24-46 0 114Zm-119 0 25-61 26 61Z" fill="#9a9a86"/>
 
-    <path d="M456 480V278l76-56 77 56v202H456Z" fill="url(#buildingColor)"/>
-    <path d="m445 282 87-68 88 68" fill="#c7c0ae"/>
-    <path d="M483 307h23v34h-23zm75 0h23v34h-23zm-75 64h23v34h-23zm75 0h23v34h-23z" fill="#898d7c" stroke="none"/>
+    <!-- Estrutura danificada ao centro -->
+    <g transform="rotate(-7 532 480)">
+      <path d="M456 480V278l76-56 77 56v202H456Z" fill="url(#buildingColor)"/>
+      <path d="m445 282 87-68 88 68" fill="#c7c0ae"/>
+      <path d="m456 278 77-56 76 56-28-5-48 19-77-14Z" fill="#a8a58f"/>
+      <path d="M483 307h23v34h-23zm75 0h23v34h-23zm-75 64h23v34h-23zm75 0h23v34h-23z" fill="#898d7c" stroke="none"/>
+      <path d="M516 480v-52h38v52" fill="#777d6b" stroke="none"/>
+      <path d="m456 278 24 202H456Z" fill="#a9a78f"/>
+    </g>
 
-    <path d="M635 480V190h159v290H635Z" fill="url(#buildingColor)"/>
-    <path d="M621 198h187v-20H621z" fill="#c3bcab"/>
-    <path d="M661 220h29v39h-29zm77 0h29v39h-29zm-77 66h29v39h-29zm77 0h29v39h-29zm-77 66h29v39h-29zm77 0h29v39h-29z" fill="#858a7a" stroke="none"/>
+    <!-- Prédio tombado -->
+    <g transform="rotate(8 714 480)">
+      <path d="M635 480V190h159v290H635Z" fill="url(#buildingColor)"/>
+      <path d="M621 198h187v-20H621z" fill="#c3bcab"/>
+      <path d="M661 220h29v39h-29zm77 0h29v39h-29zm-77 66h29v39h-29zm77 0h29v39h-29zm-77 66h29v39h-29z" fill="#858a7a" stroke="none"/>
+      <path d="m635 190 159 0-26 23H661Z" fill="#aaa58f"/>
+      <path d="M635 480h159l-28-37H663Z" fill="#969984"/>
+    </g>
 
-    <path d="M824 480V274l72-51 73 51v206H824Z" fill="url(#buildingColor)"/>
-    <path d="m814 279 82-64 83 64" fill="#c7c0ae"/>
-    <path d="M850 304h22v34h-22zm72 0h22v34h-22zm-72 64h22v34h-22zm72 0h22v34h-22z" fill="#898d7c" stroke="none"/>
+    <!-- Construção inclinada à direita -->
+    <g transform="rotate(-4 896 480)">
+      <path d="M824 480V274l72-51 73 51v206H824Z" fill="url(#buildingColor)"/>
+      <path d="m814 279 82-64 83 64" fill="#c7c0ae"/>
+      <path d="M850 304h22v34h-22zm72 0h22v34h-22zm-72 64h22v34h-22z" fill="#898d7c" stroke="none"/>
+      <path d="m824 274 72-51 73 51-34 18-39-18-72 0Z" fill="#aaa58f"/>
+    </g>
 
-    <path d="M1001 480V225h158v255h-158Z" fill="url(#buildingColor)"/>
-    <path d="M989 232h182v-18H989z" fill="#c3bcab"/>
-    <path d="M1026 254h28v39h-28zm78 0h28v39h-28zm-78 66h28v39h-28zm78 0h28v39h-28zm-78 66h28v39h-28zm78 0h28v39h-28z" fill="#858a7a" stroke="none"/>
+    <!-- Prédio quase desmoronado -->
+    <g transform="rotate(11 1080 480)">
+      <path d="M1001 480V225h158v255h-158Z" fill="url(#buildingColor)"/>
+      <path d="M989 232h182v-18H989z" fill="#c3bcab"/>
+      <path d="M1026 254h28v39h-28zm78 0h28v39h-28zm-78 66h28v39h-28zm78 0h28v39h-28z" fill="#858a7a" stroke="none"/>
+      <path d="m1001 225 158 0-42 32h-116Z" fill="#b1ad99"/>
+      <path d="M1001 480h158l-31-47h-127Z" fill="#929681"/>
+    </g>
 
-    <path d="M1186 480V304l82-61 83 61v176h-165Z" fill="url(#buildingColor)"/>
-    <path d="m1173 307 95-70 96 70" fill="#c7c0ae"/>
-    <path d="M1213 329h23v34h-23zm77 0h23v34h-23zm-77 63h23v34h-23zm77 0h23v34h-23z" fill="#898d7c" stroke="none"/>
+    <!-- Casa tombada à direita -->
+    <g transform="rotate(-13 1270 480)">
+      <path d="M1186 480V304l82-61 83 61v176h-165Z" fill="url(#buildingColor)"/>
+      <path d="m1173 307 95-70 96 70" fill="#c7c0ae"/>
+      <path d="M1213 329h23v34h-23zm77 0h23v34h-23zm-77 63h23v34h-23z" fill="#898d7c" stroke="none"/>
+      <path d="m1186 304 82-61 83 61-49-6-34 25-82-19Z" fill="#aaa58f"/>
+    </g>
+  </g>
+
+  <!-- Paredes quebradas e entulho -->
+  <g fill="#858879" stroke="#77776b" stroke-width="2" stroke-linejoin="round" opacity=".85">
+    <path d="m390 466 42-31 25 45-52 8Z"/>
+    <path d="m438 482 31-19 35 20-57 9Z"/>
+    <path d="m585 478 39-35 41 38-49 10Z"/>
+    <path d="m748 482 28-22 44 24-55 12Z"/>
+    <path d="m922 480 35-34 34 38-51 11Z"/>
+    <path d="m1170 478 44-28 31 33-56 10Z"/>
+  </g>
+  <g fill="#a09d8b" opacity=".9">
+    <path d="M260 497h44l-12-21-20 6Z"/>
+    <path d="M520 500h58l-17-25-27 9Z"/>
+    <path d="M675 504h82l-23-29-35 9Z"/>
+    <path d="M850 500h55l-16-25-23 7Z"/>
+    <path d="M1090 502h69l-20-27-30 8Z"/>
+    <path d="M1290 500h74l-19-25-37 8Z"/>
+  </g>
+  <g stroke="#77776b" stroke-width="3" stroke-linecap="round" opacity=".55">
+    <path d="M300 485l34-13m12 17 37-18m180 21 48-24m208 20 41-16m133 17 52-21m218 15 48-23"/>
   </g>
 
   <path d="M42 483c220-14 399 18 623 3 227-15 490-10 742 1" stroke="#8a887a" stroke-width="5" stroke-linecap="round" opacity=".36"/>
