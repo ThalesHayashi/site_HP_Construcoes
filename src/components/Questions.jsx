@@ -4,11 +4,11 @@ import "./Questions.css";
 const questions = [
   {
     question: "Não sei a área do terreno. Posso solicitar mesmo assim?",
-    answer: "Pode. Indique uma estimativa aproximada ou descreva o tamanho do local; a medida exacta pode ser confirmada posteriormente.",
+    answer: "Pode. Indique uma estimativa aproximada ou descreva o tamanho do local; a medida exata pode ser confirmada posteriormente.",
   },
   {
-    question: "Que fotos ajudam?",
-    answer: "Uma fotografia geral do terreno e outra da entrada ajudam a mostrar a vegetação e as condições de acesso.",
+    question: "Posso anexar fotografias ao pedido?",
+    answer: "Não. O formulário não recebe fotografias nem envia o pedido; descreva o terreno e as condições de acesso no rascunho.",
   },
   {
     question: "A limpeza destina-se apenas a quem pretende construir?",

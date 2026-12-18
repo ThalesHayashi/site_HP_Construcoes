@@ -11,7 +11,8 @@
   --ink: #080807;
   --gold: #c9a14d;
   --dark: #080807;
-  --muted: #716e67;
+  --muted: #625e56;
+  --accent: #765b28;
   --rule: #d9d4c9;
 }
 
@@ -32,6 +33,11 @@ body,
 button,
 a {
   font-family: "DM Sans", sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
 }
 
 a {
@@ -61,10 +67,25 @@ h2 {
   margin: 0 auto;
 }
 
+.skip-link {
+  position: fixed;
+  z-index: 10;
+  top: 12px;
+  left: 12px;
+  padding: 12px 16px;
+  color: var(--ink);
+  background: var(--paper);
+  transform: translateY(calc(-100% - 16px));
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
 .eyebrow {
   margin: 0 0 25px;
-  color: #82704a;
-  font-size: 10px;
+  color: var(--accent);
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.16em;
 }

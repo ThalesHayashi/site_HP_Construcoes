@@ -11,8 +11,9 @@ import TerrainFactors from "./components/TerrainFactors.jsx";
 function App() {
   return (
     <>
+      <a className="skip-link" href="#main-content">Saltar para o conteúdo</a>
       <Header />
-      <main>
+      <main id="main-content" tabIndex="-1">
         <Hero />
         <Services />
         <TerrainFactors />

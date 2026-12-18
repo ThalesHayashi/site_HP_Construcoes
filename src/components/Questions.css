@@ -47,7 +47,7 @@
 .question summary::after {
   position: absolute;
   right: 4px;
-  color: #8b6d31;
+  color: var(--accent);
   font-size: 22px;
   font-weight: 400;
   content: "+";

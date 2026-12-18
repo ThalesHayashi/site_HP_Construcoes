@@ -79,8 +79,8 @@
 }
 
 .demolition-mark span {
-  color: #8b6d31;
-  font-size: 9px;
+  color: var(--accent);
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.18em;
 }
@@ -128,10 +128,10 @@
   }
 
   .demolition-mark span {
-    font-size: 7px;
+    font-size: 10px;
   }
 
   .demolition-mark strong {
-    font-size: 9px;
+    font-size: 10px;
   }
 }

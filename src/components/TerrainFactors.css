@@ -40,7 +40,7 @@
 .factor-number {
   display: block;
   margin-bottom: 20px;
-  color: #9c7b38;
+  color: var(--accent);
   font-size: 10px;
   letter-spacing: 0.1em;
 }

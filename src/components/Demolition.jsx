@@ -13,7 +13,7 @@ function Demolition() {
             Demolição, remoção de entulho e preparação do terreno para a próxima etapa.
           </p>
           <a className="demolition-link" href="#contato">
-            Falar sobre demolição <ArrowIcon />
+            Preparar pedido para demolição <ArrowIcon />
           </a>
         </div>
         <div className="demolition-mark" aria-hidden="true">

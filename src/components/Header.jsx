@@ -20,20 +20,23 @@ function Header() {
           type="button"
           aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
           aria-expanded={menuOpen}
+          aria-controls="main-navigation"
           onClick={() => setMenuOpen(!menuOpen)}
         >
           <span />
           <span />
         </button>
         <nav
+          id="main-navigation"
           className={menuOpen ? "main-nav nav-open" : "main-nav"}
           aria-label="Navegação principal"
         >
+          <a href="#servicos" onClick={closeMenu}>Serviços</a>
           <a href="#terreno" onClick={closeMenu}>O terreno</a>
           <a href="#demolicoes" onClick={closeMenu}>Demolições</a>
           <a href="#duvidas" onClick={closeMenu}>Dúvidas</a>
           <a className="nav-cta" href="#contato" onClick={closeMenu}>
-            Falar com a HP <ArrowIcon />
+            Preparar pedido <ArrowIcon />
           </a>
         </nav>
       </div>

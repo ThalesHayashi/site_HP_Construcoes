@@ -5,6 +5,11 @@
   background: var(--dark);
 }
 
+.site-header :focus-visible,
+.hero :focus-visible {
+  outline-color: #fff;
+}
+
 .header-inner {
   min-height: 112px;
   display: flex;
@@ -36,12 +41,12 @@
   font-weight: 500;
 }
 
-.main-nav > a:first-child {
+.main-nav > a:not(.nav-cta) {
   color: rgb(255 255 255 / 75%);
   transition: color 160ms ease;
 }
 
-.main-nav > a:first-child:hover {
+.main-nav > a:not(.nav-cta):hover {
   color: white;
 }
 
@@ -63,7 +68,7 @@
   display: none;
 }
 
-@media (max-width: 620px) {
+@media (max-width: 760px) {
   .header-inner {
     min-height: 88px;
   }
@@ -113,7 +118,7 @@
     flex-direction: column;
   }
 
-  .main-nav > a:first-child {
+  .main-nav > a:not(.nav-cta) {
     padding: 15px 0;
     border-bottom: 1px solid rgb(255 255 255 / 20%);
   }

@@ -5,9 +5,8 @@ import "./Hero.css";
 function Hero() {
   return (
     <section className="hero" id="inicio">
-      <div className="hero-photo" aria-hidden="true" />
+      <div className="hero-visual" aria-hidden="true" />
       <div className="hero-shade" aria-hidden="true" />
-      <span className="hero-photo-caption">IMAGEM ILUSTRATIVA</span>
       <div className="container hero-inner">
         <div className="hero-copy">
           <p className="eyebrow">HP CONSTRUÇÕES <span>/</span> LIMPEZA E PREPARAÇÃO</p>
@@ -17,11 +16,11 @@ function Hero() {
             <span>pronto para avançar.</span>
           </h1>
           <p className="hero-description">
-            Limpamos, nivelamos e removemos o que atrapalha para o seu projecto começar da melhor forma.
+            Limpamos, nivelamos e removemos o que atrapalha para o seu projeto começar da melhor forma.
           </p>
           <div className="hero-actions">
             <a className="button" href="#contato">
-              Solicitar orçamento <ArrowIcon />
+              Preparar pedido <ArrowIcon />
             </a>
             <a className="hero-secondary" href="#terreno">
               Conhecer os serviços
@@ -29,7 +28,7 @@ function Hero() {
             </a>
           </div>
         </div>
-        <a className="hero-stamp" href="#orcamento" aria-label="Começar um pedido de orçamento">
+        <a className="hero-stamp" href="#contato" aria-label="Pedir orçamento">
           <span>COMECE AQUI</span>
           <strong>01</strong>
           <span>PEDIDO</span>
@@ -38,11 +37,11 @@ function Hero() {
       <div className="hero-bottom">
         <span>O QUE PRECISA RESOLVER?</span>
         <nav className="hero-services" aria-label="Serviços em destaque">
-          <a href="#terreno">Limpeza</a>
-          <a href="#terreno">Nivelamento</a>
+          <a href="#limpeza">Limpeza</a>
+          <a href="#nivelamento">Nivelamento</a>
           <a href="#demolicoes">Demolição</a>
         </nav>
-        <a href="#orcamento" aria-label="Veja o que ajuda no orçamento">↓</a>
+        <a href="#servicos" aria-label="Ver serviços">↓</a>
       </div>
     </section>
   );
