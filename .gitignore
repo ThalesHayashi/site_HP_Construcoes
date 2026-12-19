@@ -1,1 +1,6 @@
 .github/agents/aem-frontend-specialist.agent.md
+
+node_modules/
+dist/
+.DS_Store
+*.local
