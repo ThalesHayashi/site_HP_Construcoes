@@ -72,7 +72,7 @@
   max-width: 280px;
   margin: 0 0 22px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.65;
 }
 
@@ -141,7 +141,6 @@
   border-left: 4px solid var(--gold);
   background: var(--paper);
   box-shadow: 12px 14px 0 rgb(35 32 26 / 9%);
-  transform: rotate(1deg);
 }
 
 .note-heading {

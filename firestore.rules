@@ -1,0 +1,56 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isVerifiedAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'sitec6029@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function validQuote() {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'clientType', 'name', 'company', 'phone', 'email', 'location',
+          'serviceCode', 'plotSize', 'details', 'privacyNoticeVersion',
+          'privacyNoticeAccepted', 'status', 'createdAt', 'expiresAt'
+        ])
+        && data.keys().hasOnly([
+          'clientType', 'name', 'company', 'phone', 'email', 'location',
+          'serviceCode', 'plotSize', 'details', 'privacyNoticeVersion',
+          'privacyNoticeAccepted', 'status', 'createdAt', 'expiresAt'
+        ])
+        && data.clientType.matches('^(particular|empresa)$')
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.company is string && data.company.size() <= 160
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 40
+        && data.email is string && data.email.size() <= 254
+        && data.email.matches('^[^@ ]+@[^@ ]+\\.[^@ ]+$')
+        && data.location is string && data.location.size() > 0 && data.location.size() <= 160
+        && data.serviceCode.matches('^(limpeza-terreno|remocao-pedras|nivelamento|preparacao-construcao|demolicao|outro)$')
+        && data.plotSize is string && data.plotSize.size() <= 100
+        && data.details is string && data.details.size() <= 2000
+        && data.privacyNoticeVersion == '2026-12-21'
+        && data.privacyNoticeAccepted == true
+        && data.status == 'new'
+        && data.createdAt == request.time
+        && data.expiresAt is timestamp
+        && data.expiresAt > request.time
+        && data.expiresAt <= request.time + duration.value(731, 'd')
+        && (data.clientType != 'empresa' || data.company.size() > 0);
+    }
+
+    match /quoteRequests/{quoteId} {
+      allow create: if validQuote();
+      allow read, delete: if isVerifiedAdmin();
+      allow update: if isVerifiedAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status.matches('^(new|contacted|closed)$')
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

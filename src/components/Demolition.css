@@ -32,7 +32,7 @@
   font-family: "Manrope", sans-serif;
   font-size: clamp(42px, 5vw, 64px);
   font-weight: 500;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.035em;
   line-height: 1.04;
 }
 
@@ -75,7 +75,6 @@
   gap: 10px;
   border: 1px solid rgb(36 33 29 / 55%);
   color: var(--ink);
-  transform: rotate(4deg);
 }
 
 .demolition-mark span {

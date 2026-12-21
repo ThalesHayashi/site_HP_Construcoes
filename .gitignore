@@ -1,6 +1,38 @@
+# Local Copilot agent configuration
 .github/agents/aem-frontend-specialist.agent.md
 
-node_modules/
-dist/
-.DS_Store
+# Installed dependencies
+/node_modules/
+/functions/node_modules/
+
+# Build and test output
+/dist/
+/build/
+/coverage/
+
+# Firebase local state and logs
+/.firebase/
+*.log
+
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+functions/.env
+functions/.env.*
+!functions/.env.example
+!functions/.env.*.example
+functions/.secret.local
 *.local
+
+# Private credentials and signing keys
+serviceAccountKey.json
+firebase-adminsdk-*.json
+*.pem
+*.p12
+*.key
+
+# Operating system files
+.DS_Store
+Thumbs.db

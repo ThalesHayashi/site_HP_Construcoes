@@ -64,7 +64,7 @@ function Services() {
           <div className="ground-copy">
             <p className="eyebrow">COMO PEDIR ORÇAMENTO</p>
             <h2>Comece por mostrar<br />o terreno.</h2>
-            <p>Indique a localidade, a área aproximada e o serviço. O formulário prepara um rascunho no navegador e não recebe fotografias.</p>
+            <p>Indique a localidade, a área aproximada e o serviço. O pedido é enviado de forma segura; o formulário não recebe fotografias.</p>
             <a className="ground-cta" href="#contato">Preparar pedido <span aria-hidden="true">↗</span></a>
           </div>
           <div className="ground-note">

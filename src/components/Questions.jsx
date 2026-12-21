@@ -8,7 +8,7 @@ const questions = [
   },
   {
     question: "Posso anexar fotografias ao pedido?",
-    answer: "Não. O formulário não recebe fotografias nem envia o pedido; descreva o terreno e as condições de acesso no rascunho.",
+    answer: "Não. O formulário não recebe fotografias; descreva o terreno e as condições de acesso no pedido.",
   },
   {
     question: "A limpeza destina-se apenas a quem pretende construir?",

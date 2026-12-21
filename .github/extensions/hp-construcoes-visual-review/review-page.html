@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Revisão visual do site</title>
+    <link rel="stylesheet" href="/review.css">
+    <script src="/review.js" defer></script>
+  </head>
+  <body>
+    <main class="review">
+      <header class="review__header">
+        <p class="review__eyebrow">DIREÇÃO DE ARTE · WEB</p>
+        <h1 id="site-name">Revisão visual do site</h1>
+        <a id="page-url" class="review__url" hidden></a>
+        <p class="review__intro">Sugestões pontuais, ordenadas pelo impacto visual.</p>
+      </header>
+
+      <section class="context" aria-labelledby="context-heading">
+        <h2 id="context-heading">Contexto da página</h2>
+        <form id="context-form">
+          <label for="site-name-input">Nome do site</label>
+          <input id="site-name-input" name="siteName" maxlength="100">
+          <label for="page-url-input">Endereço da página</label>
+          <input id="page-url-input" name="pageUrl" type="url" maxlength="2048" placeholder="https://exemplo.com">
+          <label for="context-input">Descrição ou observações</label>
+          <textarea id="context-input" name="context" rows="3" maxlength="2000" placeholder="Descreva a página ou o que deve ser avaliado"></textarea>
+          <button type="submit">Guardar contexto</button>
+        </form>
+      </section>
+
+      <section class="results" aria-labelledby="results-heading">
+        <div class="results__heading">
+          <div>
+            <p class="review__eyebrow">MELHORIAS PRIORITÁRIAS</p>
+            <h2 id="results-heading">Avaliação visual</h2>
+          </div>
+          <button id="copy-button" class="button-secondary" type="button" disabled>Copiar sugestões</button>
+        </div>
+        <p id="empty-state" class="empty-state">Ainda não há sugestões. Peça ao agente para avaliar a página e publicar até oito ajustes concretos.</p>
+        <ol id="suggestions" class="suggestions" aria-label="Sugestões ordenadas por impacto"></ol>
+        <p id="updated-at" class="updated-at"></p>
+      </section>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </main>
+  </body>
+</html>
