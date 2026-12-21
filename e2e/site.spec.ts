@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/fixtures";
 
 test("visitante chega ao formulário de orçamento a partir do topo", async ({ page }) => {
   await page.goto("/");
