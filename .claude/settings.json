@@ -55,6 +55,7 @@
       "Read(**/.env)",
       "Read(**/.env.*)",
       "Read(**/.secret.local)",
+      "Read(**/secrets/**)",
       "Read(**/serviceAccountKey.json)",
       "Read(**/firebase-adminsdk-*.json)",
       "Read(**/*.pem)",

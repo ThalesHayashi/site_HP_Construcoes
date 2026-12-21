@@ -48,3 +48,9 @@ Schemas Zod vão em `src/schemas/` (a criar com o primeiro schema) e são a font
 - Nunca commitar sem lint, typecheck e testes passando. Não use `--no-verify`.
 - Mudança no formato dos dados vai sempre com `firestore.rules` e um plano para os documentos existentes.
 - Deploy só com pedido explícito.
+- Não adicionar dependência nova sem perguntar.
+
+## Preferências
+
+- Responda em português.
+- Antes de refatorar mais de 3 arquivos, mostre o plano e espere aprovação.
