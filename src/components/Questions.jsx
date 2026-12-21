@@ -1,10 +1,10 @@
-import React from "react";
 import "./Questions.css";
 
 const questions = [
   {
     question: "Não sei a área do terreno. Posso solicitar mesmo assim?",
-    answer: "Pode. Indique uma estimativa aproximada ou descreva o tamanho do local; a medida exata pode ser confirmada posteriormente.",
+    answer:
+      "Pode. Indique uma estimativa aproximada ou descreva o tamanho do local; a medida exata pode ser confirmada posteriormente.",
   },
   {
     question: "Posso anexar fotografias ao pedido?",
@@ -26,7 +26,11 @@ function Questions() {
       <div className="container questions-inner">
         <div className="questions-heading">
           <p className="eyebrow">DÚVIDAS RÁPIDAS</p>
-          <h2>Antes de<br />chamar a HP.</h2>
+          <h2>
+            Antes de
+            <br />
+            chamar a HP.
+          </h2>
         </div>
         <div className="question-list">
           {questions.map((item) => (

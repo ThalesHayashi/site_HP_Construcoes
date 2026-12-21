@@ -1,4 +1,3 @@
-import React, { useEffect, useState } from "react";
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -19,6 +18,7 @@ import {
   updateDoc,
   where,
 } from "firebase/firestore";
+import { useEffect, useState } from "react";
 import { adminEmail, auth, db, sendEmailVerification } from "../lib/firebase.js";
 import "./AdminDashboard.css";
 
@@ -48,7 +48,7 @@ function AdminDashboard() {
   useEffect(() => onAuthStateChanged(auth, setUser), []);
 
   useEffect(() => {
-    if (!user || !user.emailVerified || user.email?.toLowerCase() !== adminEmail) {
+    if (!user?.emailVerified || user.email?.toLowerCase() !== adminEmail) {
       setQuotes([]);
       return;
     }
@@ -56,11 +56,9 @@ function AdminDashboard() {
     let active = true;
     setBusy(true);
     async function loadQuotes() {
-      const expired = await getDocs(query(
-        collection(db, "quoteRequests"),
-        where("expiresAt", "<=", Timestamp.now()),
-        limit(500),
-      ));
+      const expired = await getDocs(
+        query(collection(db, "quoteRequests"), where("expiresAt", "<=", Timestamp.now()), limit(500)),
+      );
       await Promise.all(expired.docs.map((item) => deleteDoc(item.ref)));
       return getDocs(query(collection(db, "quoteRequests"), orderBy("createdAt", "desc"), limit(100)));
     }
@@ -71,7 +69,8 @@ function AdminDashboard() {
       })
       .catch((error) => {
         console.error("Could not load quote requests", error);
-        if (active) setMessage("Não foi possível carregar os pedidos. Confirme se a conta tem acesso de administrador.");
+        if (active)
+          setMessage("Não foi possível carregar os pedidos. Confirme se a conta tem acesso de administrador.");
       })
       .finally(() => {
         if (active) setBusy(false);
@@ -150,7 +149,7 @@ function AdminDashboard() {
         status,
         updatedAt: serverTimestamp(),
       });
-      setQuotes((current) => current.map((item) => item.id === quote.id ? { ...item, status } : item));
+      setQuotes((current) => current.map((item) => (item.id === quote.id ? { ...item, status } : item)));
     } catch (error) {
       console.error("Could not update quote request", error);
       setMessage("Não foi possível atualizar o estado do pedido.");
@@ -168,30 +167,55 @@ function AdminDashboard() {
     }
   }
 
-  if (!user || !user.emailVerified || user.email?.toLowerCase() !== adminEmail) {
+  if (!user?.emailVerified || user.email?.toLowerCase() !== adminEmail) {
     return (
       <main className="admin-page">
         <div className="admin-card">
-          <a className="admin-back-link" href="/">← Voltar ao site</a>
+          <a className="admin-back-link" href="/">
+            ← Voltar ao site
+          </a>
           <p className="eyebrow">HP CONSTRUÇÕES / ADMINISTRAÇÃO</p>
           <h1>Painel de pedidos</h1>
           <p className="admin-intro">Entre com a conta autorizada para consultar pedidos de orçamento.</p>
           <form className="admin-login-form" onSubmit={handleLogin}>
             <label>
               E-mail
-              <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+              <input
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
             </label>
             <label>
               Palavra-passe
-              <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} minLength="8" required />
+              <input
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                minLength="8"
+                required
+              />
             </label>
-            <button type="submit" disabled={busy}>{busy ? "A validar..." : "Iniciar sessão"}</button>
+            <button type="submit" disabled={busy}>
+              {busy ? "A validar..." : "Iniciar sessão"}
+            </button>
           </form>
           <div className="admin-account-actions">
-            <button type="button" onClick={handleCreateAccount} disabled={busy}>Criar conta de administrador</button>
-            <button type="button" onClick={handlePasswordReset}>Recuperar palavra-passe</button>
+            <button type="button" onClick={handleCreateAccount} disabled={busy}>
+              Criar conta de administrador
+            </button>
+            <button type="button" onClick={handlePasswordReset}>
+              Recuperar palavra-passe
+            </button>
           </div>
-          {message && <p className="admin-message" role="status">{message}</p>}
+          {message && (
+            <p className="admin-message" role="status">
+              {message}
+            </p>
+          )}
         </div>
       </main>
     );
@@ -208,10 +232,16 @@ function AdminDashboard() {
           </div>
           <div className="admin-header-actions">
             <a href="/">Voltar ao site</a>
-            <button type="button" onClick={() => signOut(auth)}>Terminar sessão</button>
+            <button type="button" onClick={() => signOut(auth)}>
+              Terminar sessão
+            </button>
           </div>
         </header>
-        {message && <p className="admin-message" role="status">{message}</p>}
+        {message && (
+          <p className="admin-message" role="status">
+            {message}
+          </p>
+        )}
         {busy && <p role="status">A carregar pedidos...</p>}
         {!busy && quotes.length === 0 && <p className="admin-empty">Ainda não há pedidos registados.</p>}
         <div className="admin-quote-list">
@@ -220,26 +250,55 @@ function AdminDashboard() {
               <div className="admin-quote-heading">
                 <div>
                   <h2>{quote.name}</h2>
-                  <p>{quote.clientType === "empresa" ? quote.company : "Particular"} · {quote.location}</p>
+                  <p>
+                    {quote.clientType === "empresa" ? quote.company : "Particular"} · {quote.location}
+                  </p>
                 </div>
                 <time>{quote.createdAt?.toDate?.().toLocaleString("pt-PT") || "Data indisponível"}</time>
               </div>
               <dl className="admin-quote-details">
-                <div><dt>Serviço</dt><dd>{serviceLabels[quote.serviceCode] || quote.serviceCode}</dd></div>
-                <div><dt>Telefone</dt><dd>{quote.phone}</dd></div>
-                <div><dt>E-mail</dt><dd>{quote.email}</dd></div>
-                <div><dt>Área</dt><dd>{quote.plotSize || "Não indicada"}</dd></div>
-                <div className="admin-details-wide"><dt>Detalhes</dt><dd>{quote.details || "Não indicados"}</dd></div>
+                <div>
+                  <dt>Serviço</dt>
+                  <dd>{serviceLabels[quote.serviceCode] || quote.serviceCode}</dd>
+                </div>
+                <div>
+                  <dt>Telefone</dt>
+                  <dd>{quote.phone}</dd>
+                </div>
+                <div>
+                  <dt>E-mail</dt>
+                  <dd>{quote.email}</dd>
+                </div>
+                <div>
+                  <dt>Área</dt>
+                  <dd>{quote.plotSize || "Não indicada"}</dd>
+                </div>
+                <div className="admin-details-wide">
+                  <dt>Detalhes</dt>
+                  <dd>{quote.details || "Não indicados"}</dd>
+                </div>
               </dl>
               <div className="admin-quote-actions">
                 <label>
                   Estado
                   <select value={quote.status} onChange={(event) => updateStatus(quote, event.target.value)}>
-                    {Object.entries(statusLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+                    {Object.entries(statusLabels).map(([value, label]) => (
+                      <option value={value} key={value}>
+                        {label}
+                      </option>
+                    ))}
                   </select>
                 </label>
-                <a href={`https://wa.me/${quote.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Olá ${quote.name}, recebemos o seu pedido de orçamento para ${serviceLabels[quote.serviceCode] || quote.serviceCode}.`)}`} target="_blank" rel="noreferrer">Contactar por WhatsApp</a>
-                <button type="button" onClick={() => removeQuote(quote)}>Apagar pedido</button>
+                <a
+                  href={`https://wa.me/${quote.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Olá ${quote.name}, recebemos o seu pedido de orçamento para ${serviceLabels[quote.serviceCode] || quote.serviceCode}.`)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Contactar por WhatsApp
+                </a>
+                <button type="button" onClick={() => removeQuote(quote)}>
+                  Apagar pedido
+                </button>
               </div>
             </article>
           ))}

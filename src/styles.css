@@ -101,7 +101,9 @@ h2 {
   background: var(--gold);
   font-size: 13px;
   font-weight: 700;
-  transition: background 160ms ease, transform 160ms ease;
+  transition:
+    background 160ms ease,
+    transform 160ms ease;
 }
 
 .button:hover {

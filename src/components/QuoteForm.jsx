@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import ArrowIcon from "./ArrowIcon.jsx";
 import "./QuoteForm.css";
 
@@ -55,14 +55,16 @@ function QuoteForm() {
             <h2>Vamos preparar o seu próximo projeto.</h2>
           </div>
           <p>
-            Conte-nos o que pretende realizar e adicione informações úteis sobre o terreno.
-            Não precisa indicar tudo com exactidão.
+            Conte-nos o que pretende realizar e adicione informações úteis sobre o terreno. Não precisa indicar tudo com
+            exactidão.
           </p>
         </div>
 
         <div className="quote-panel">
           <div className="quote-panel-heading">
-            <span>HP CONSTRUÇÕES <span className="quote-divider">/</span> PEDIDO DE ORÇAMENTO</span>
+            <span>
+              HP CONSTRUÇÕES <span className="quote-divider">/</span> PEDIDO DE ORÇAMENTO
+            </span>
             <span>ENVIO SEGURO</span>
           </div>
 
@@ -74,8 +76,8 @@ function QuoteForm() {
             }}
           >
             <p className="form-connection-note">
-              Os seus dados são usados apenas para responder a este pedido de orçamento.
-              Consulte a <a href="/privacidade">política de privacidade</a>.
+              Os seus dados são usados apenas para responder a este pedido de orçamento. Consulte a{" "}
+              <a href="/privacidade">política de privacidade</a>.
             </p>
             <fieldset className="client-type">
               <legend>
@@ -107,18 +109,16 @@ function QuoteForm() {
 
             <div className="form-grid">
               <label className="form-field">
-                <span>Nome completo <span className="required-mark">*</span></span>
-                <input
-                  type="text"
-                  name="name"
-                  autoComplete="name"
-                  placeholder="O seu nome e apelido"
-                  required
-                />
+                <span>
+                  Nome completo <span className="required-mark">*</span>
+                </span>
+                <input type="text" name="name" autoComplete="name" placeholder="O seu nome e apelido" required />
               </label>
 
               <label className="form-field">
-                <span>Telefone / WhatsApp <span className="required-mark">*</span></span>
+                <span>
+                  Telefone / WhatsApp <span className="required-mark">*</span>
+                </span>
                 <input
                   type="tel"
                   name="phone"
@@ -130,49 +130,46 @@ function QuoteForm() {
 
               {clientType === "empresa" && (
                 <label className="form-field">
-                  <span>Nome da empresa <span className="required-mark">*</span></span>
+                  <span>
+                    Nome da empresa <span className="required-mark">*</span>
+                  </span>
                   <input type="text" name="company" autoComplete="organization" required />
                 </label>
               )}
 
               <label className="form-field">
-                <span>E-mail <span className="required-mark">*</span></span>
-                <input
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  placeholder="seu@email.com"
-                  required
-                />
+                <span>
+                  E-mail <span className="required-mark">*</span>
+                </span>
+                <input type="email" name="email" autoComplete="email" placeholder="seu@email.com" required />
               </label>
 
               <label className="form-field">
-                <span>Localidade / concelho do terreno <span className="required-mark">*</span></span>
-                <input
-                  type="text"
-                  name="location"
-                  placeholder="Onde se encontra o terreno?"
-                  required
-                />
+                <span>
+                  Localidade / concelho do terreno <span className="required-mark">*</span>
+                </span>
+                <input type="text" name="location" placeholder="Onde se encontra o terreno?" required />
               </label>
 
               <label className="form-field">
-                <span>Serviço principal <span className="required-mark">*</span></span>
+                <span>
+                  Serviço principal <span className="required-mark">*</span>
+                </span>
                 <select name="service" defaultValue="" required>
-                  <option value="" disabled>Escolha uma opção</option>
+                  <option value="" disabled>
+                    Escolha uma opção
+                  </option>
                   {serviceOptions.map((service) => (
-                    <option key={service.value} value={service.value}>{service.label}</option>
+                    <option key={service.value} value={service.value}>
+                      {service.label}
+                    </option>
                   ))}
                 </select>
               </label>
 
               <label className="form-field">
                 <span>Tamanho aproximado do terreno</span>
-                <input
-                  type="text"
-                  name="area"
-                  placeholder="Ex.: 500 m² ou não sei"
-                />
+                <input type="text" name="area" placeholder="Ex.: 500 m² ou não sei" />
               </label>
 
               <label className="form-field form-field-wide">
@@ -186,18 +183,26 @@ function QuoteForm() {
             </div>
 
             <div className="form-submit-row">
-              <p>
-                O pedido é guardado de forma segura para podermos responder.
-              </p>
+              <p>O pedido é guardado de forma segura para podermos responder.</p>
               <button className="button quote-submit" type="submit" disabled={isSubmitting}>
                 {isSubmitting ? "A enviar..." : "Enviar pedido"} <ArrowIcon />
               </button>
             </div>
             <label className="privacy-consent">
               <input type="checkbox" name="privacyNoticeAccepted" required />
-              <span>Li a <a href="/privacidade" target="_blank" rel="noreferrer">política de privacidade</a> e autorizo o tratamento destes dados para resposta ao pedido.</span>
+              <span>
+                Li a{" "}
+                <a href="/privacidade" target="_blank" rel="noreferrer">
+                  política de privacidade
+                </a>{" "}
+                e autorizo o tratamento destes dados para resposta ao pedido.
+              </span>
             </label>
-            {status && <p className="form-status" role="status">{status}</p>}
+            {status && (
+              <p className="form-status" role="status">
+                {status}
+              </p>
+            )}
           </form>
         </div>
       </div>

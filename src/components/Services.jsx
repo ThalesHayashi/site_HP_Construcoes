@@ -1,4 +1,3 @@
-import React from "react";
 import "./Services.css";
 
 const services = [
@@ -43,17 +42,23 @@ function Services() {
           <div className="services-heading">
             <div>
               <p className="eyebrow">SERVIÇOS HP</p>
-              <h2>Preparação do terreno<br />e demolições.</h2>
+              <h2>
+                Preparação do terreno
+                <br />e demolições.
+              </h2>
             </div>
             <p>Veja os serviços descritos pela HP Construções e indique no pedido o que precisa de resolver.</p>
           </div>
           <div className="services-grid">
             {services.map((service) => (
-                <a className="service-card" href={service.href || "#contato"} id={service.id} key={service.number}>
+              <a className="service-card" href={service.href || "#contato"} id={service.id} key={service.number}>
                 <span className="service-number">{service.number}</span>
                 <h3>{service.title}</h3>
                 <p>{service.description}</p>
-                <span className="service-card-link">{service.title === "Demolições" ? "Ver serviço" : "Descrever este serviço"} <span aria-hidden="true">↗</span></span>
+                <span className="service-card-link">
+                  {service.title === "Demolições" ? "Ver serviço" : "Descrever este serviço"}{" "}
+                  <span aria-hidden="true">↗</span>
+                </span>
               </a>
             ))}
           </div>
@@ -63,16 +68,30 @@ function Services() {
         <div className="container ground-inner">
           <div className="ground-copy">
             <p className="eyebrow">COMO PEDIR ORÇAMENTO</p>
-            <h2>Comece por mostrar<br />o terreno.</h2>
-            <p>Indique a localidade, a área aproximada e o serviço. O pedido é enviado de forma segura; o formulário não recebe fotografias.</p>
-            <a className="ground-cta" href="#contato">Preparar pedido <span aria-hidden="true">↗</span></a>
+            <h2>
+              Comece por mostrar
+              <br />o terreno.
+            </h2>
+            <p>
+              Indique a localidade, a área aproximada e o serviço. O pedido é enviado de forma segura; o formulário não
+              recebe fotografias.
+            </p>
+            <a className="ground-cta" href="#contato">
+              Preparar pedido <span aria-hidden="true">↗</span>
+            </a>
           </div>
           <div className="ground-note">
             <span className="note-heading">INFORMAÇÕES QUE AJUDAM</span>
             <ul>
-              <li><span>01</span> Localidade ou concelho</li>
-              <li><span>02</span> Tamanho aproximado</li>
-              <li><span>03</span> O que pretende realizar</li>
+              <li>
+                <span>01</span> Localidade ou concelho
+              </li>
+              <li>
+                <span>02</span> Tamanho aproximado
+              </li>
+              <li>
+                <span>03</span> O que pretende realizar
+              </li>
             </ul>
             <p>Não precisa de indicar a medida exata. Uma estimativa é suficiente.</p>
           </div>

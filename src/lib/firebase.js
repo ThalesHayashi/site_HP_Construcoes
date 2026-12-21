@@ -1,15 +1,6 @@
 import { initializeApp } from "firebase/app";
-import {
-  getAuth,
-  sendEmailVerification,
-} from "firebase/auth";
-import {
-  collection,
-  getFirestore,
-  serverTimestamp,
-  Timestamp,
-  addDoc,
-} from "firebase/firestore";
+import { getAuth, sendEmailVerification } from "firebase/auth";
+import { addDoc, collection, getFirestore, serverTimestamp, Timestamp } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
