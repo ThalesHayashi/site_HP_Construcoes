@@ -18,7 +18,7 @@ npm run typecheck   # tsc
 - React 19, Vite 6, npm. CSS puro por componente.
 - Firebase: Firestore, Authentication e Hosting. Não há servidor próprio.
 - Biome, Vitest + Testing Library + MSW, Playwright, Husky + lint-staged.
-- Instaladas e ainda sem uso no código: Zod, React Hook Form, TanStack Query, TanStack Table, Zustand, Recharts, Motion. Use-as quando a necessidade aparecer, não antes.
+- Instaladas e ainda sem uso no código: Zod, React Hook Form, TanStack Query. Use-as quando a necessidade aparecer, não antes.
 - Decisão: não usar Tailwind, TanStack Router nem outro backend. Não migre sem perguntar.
 
 O código original é `.jsx`; arquivo novo é `.ts`/`.tsx`. O typecheck não verifica os `.jsx`.
