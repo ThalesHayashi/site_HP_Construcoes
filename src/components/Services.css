@@ -40,7 +40,10 @@
   padding: 24px 24px 21px;
   border: 1px solid var(--rule);
   background: #fbfaf6;
-  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    transform 160ms ease;
 }
 
 .service-card:nth-child(4) {

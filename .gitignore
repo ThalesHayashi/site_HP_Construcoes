@@ -36,3 +36,10 @@ firebase-adminsdk-*.json
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Test output
+/test-results/
+/playwright-report/
+
+# Local Claude Code settings
+.claude/settings.local.json

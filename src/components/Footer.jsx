@@ -1,4 +1,3 @@
-import React from "react";
 import "./Footer.css";
 
 function Footer() {
@@ -10,9 +9,15 @@ function Footer() {
         </a>
         <span>Construções · Demolições · Limpeza de terrenos</span>
         <div className="footer-links">
-          <a className="back-top" href="/privacidade">Privacidade</a>
-          <a className="back-top" href="/admin">Painel</a>
-          <a className="back-top" href="#inicio">Voltar ao início ↑</a>
+          <a className="back-top" href="/privacidade">
+            Privacidade
+          </a>
+          <a className="back-top" href="/admin">
+            Painel
+          </a>
+          <a className="back-top" href="#inicio">
+            Voltar ao início ↑
+          </a>
         </div>
       </div>
     </footer>

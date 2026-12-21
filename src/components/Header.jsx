@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import ArrowIcon from "./ArrowIcon.jsx";
 import "./Header.css";
 
@@ -31,10 +31,18 @@ function Header() {
           className={menuOpen ? "main-nav nav-open" : "main-nav"}
           aria-label="Navegação principal"
         >
-          <a href="#servicos" onClick={closeMenu}>Serviços</a>
-          <a href="#terreno" onClick={closeMenu}>O terreno</a>
-          <a href="#demolicoes" onClick={closeMenu}>Demolições</a>
-          <a href="#duvidas" onClick={closeMenu}>Dúvidas</a>
+          <a href="#servicos" onClick={closeMenu}>
+            Serviços
+          </a>
+          <a href="#terreno" onClick={closeMenu}>
+            O terreno
+          </a>
+          <a href="#demolicoes" onClick={closeMenu}>
+            Demolições
+          </a>
+          <a href="#duvidas" onClick={closeMenu}>
+            Dúvidas
+          </a>
           <a className="nav-cta" href="#contato" onClick={closeMenu}>
             Preparar pedido <ArrowIcon />
           </a>

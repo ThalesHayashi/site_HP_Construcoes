@@ -1,4 +1,3 @@
-import React from "react";
 import ArrowIcon from "./ArrowIcon.jsx";
 import "./Hero.css";
 
@@ -9,7 +8,9 @@ function Hero() {
       <div className="hero-shade" aria-hidden="true" />
       <div className="container hero-inner">
         <div className="hero-copy">
-          <p className="eyebrow">HP CONSTRUÇÕES <span>/</span> LIMPEZA E PREPARAÇÃO</p>
+          <p className="eyebrow">
+            HP CONSTRUÇÕES <span>/</span> LIMPEZA E PREPARAÇÃO
+          </p>
           <h1>
             O seu terreno
             <br />
@@ -41,7 +42,9 @@ function Hero() {
           <a href="#nivelamento">Nivelamento</a>
           <a href="#demolicoes">Demolição</a>
         </nav>
-        <a href="#servicos" aria-label="Ver serviços">↓</a>
+        <a href="#servicos" aria-label="Ver serviços">
+          ↓
+        </a>
       </div>
     </section>
   );

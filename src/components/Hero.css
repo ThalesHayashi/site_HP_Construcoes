@@ -83,7 +83,10 @@
   color: rgb(255 255 255 / 86%);
   font-size: 12px;
   font-weight: 700;
-  transition: color 160ms ease, border-color 160ms ease, gap 160ms ease;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    gap 160ms ease;
 }
 
 .hero-secondary:hover {
@@ -108,7 +111,10 @@
   outline-offset: 5px;
   color: white;
   transform: translateY(-50%);
-  transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
 }
 .hero-stamp:hover {
   background: #e2bc64;
@@ -172,7 +178,10 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    color 160ms ease;
 }
 
 .hero-services a:hover {

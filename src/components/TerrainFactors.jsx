@@ -1,4 +1,3 @@
-import React from "react";
 import "./TerrainFactors.css";
 
 const factors = [
@@ -26,11 +25,13 @@ function TerrainFactors() {
         <div className="factors-heading">
           <div>
             <p className="eyebrow">CADA TERRENO TEM AS SUAS PARTICULARIDADES</p>
-            <h2>As características<br />do terreno contam.</h2>
+            <h2>
+              As características
+              <br />
+              do terreno contam.
+            </h2>
           </div>
-          <p>
-            O tamanho, a vegetação e o acesso ajudam a perceber o serviço antes de avançar com o orçamento.
-          </p>
+          <p>O tamanho, a vegetação e o acesso ajudam a perceber o serviço antes de avançar com o orçamento.</p>
         </div>
         <div className="factor-list">
           {factors.map((factor) => (
