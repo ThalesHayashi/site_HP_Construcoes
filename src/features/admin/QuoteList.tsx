@@ -14,10 +14,21 @@ type Props = {
 };
 
 function QuoteList({ user, message, onError }: Props) {
-  const { quotes, isLoading, updateStatus, removeQuote } = useQuotes(user.uid, onError);
+  const { quotes, isLoading, hasMore, isLoadingMore, loadMore, updateStatus, removeQuote } = useQuotes(
+    user.uid,
+    onError,
+  );
   const expired = useExpiredQuotes(user.uid, onError);
   const returnFocus = useReturnFocus();
   const heading = useRef<HTMLHeadingElement>(null);
+  const cards = useRef<HTMLDivElement>(null);
+
+  // Se o botão desaparecer (última página), o foco passa ao primeiro pedido novo.
+  function showMore() {
+    const count = quotes.length;
+    returnFocus(() => cards.current?.children[count]?.querySelector("h2") ?? undefined);
+    loadMore();
+  }
 
   // Depois de apagar, o foco passa ao pedido vizinho ou, se não houver, ao título.
   function remove(quote: Quote) {
@@ -64,12 +75,21 @@ function QuoteList({ user, message, onError }: Props) {
           onDelete={removeExpired}
         />
         {isLoading && <p role="status">A carregar pedidos...</p>}
-        {!isLoading && quotes.length === 0 && <p className="admin-empty">Ainda não há pedidos registados.</p>}
-        <div className="admin-quote-list">
+        {!isLoading && !hasMore && quotes.length === 0 && (
+          <p className="admin-empty">Ainda não há pedidos registados.</p>
+        )}
+        <div className="admin-quote-list" ref={cards}>
           {quotes.map((quote) => (
             <QuoteCard key={quote.id} quote={quote} onStatusChange={updateStatus} onRemove={remove} />
           ))}
         </div>
+        {hasMore && (
+          <div className="admin-load-more">
+            <button type="button" aria-disabled={isLoadingMore} onClick={showMore}>
+              {isLoadingMore ? "A carregar mais pedidos..." : "Carregar mais pedidos"}
+            </button>
+          </div>
+        )}
       </div>
     </main>
   );

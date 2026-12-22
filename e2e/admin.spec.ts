@@ -310,19 +310,57 @@ test("confirmar apaga só os expirados e o aviso desaparece", async ({ page }) =
   await expect.poll(storedNames).toEqual(["Válido"]);
 });
 
-// Comportamento atual, defeito conhecido: só aparecem os 100 mais recentes, sem paginação nem aviso.
-test("com 101 pedidos mostra 100 e esconde o mais antigo", async ({ page }) => {
+const loadMore = (page: Page) => page.getByRole("button", { name: "Carregar mais pedidos" });
+
+/** "Pedido 0" é o mais antigo, por isso o último da lista. */
+async function seedMany(total: number) {
   const start = Date.parse("2026-01-01T00:00:00Z");
   await Promise.all(
-    Array.from({ length: 101 }, (_, index) =>
+    Array.from({ length: total }, (_, index) =>
       seedQuote({ name: `Pedido ${index}`, createdAt: new Date(start + index * 60_000) }),
     ),
   );
+}
+
+const oldest = (page: Page) =>
+  cards(page).filter({ has: page.getByRole("heading", { name: "Pedido 0", exact: true }) });
+
+test("com 101 pedidos mostra 100 e carrega o resto a pedido", async ({ page }) => {
+  await seedMany(101);
   await openDashboard(page);
   await expect(cards(page)).toHaveCount(100);
-  await expect(card(page, "Pedido 100")).toBeVisible();
-  await expect(card(page, "Pedido 0")).toHaveCount(0);
-  expect(await readQuotes()).toHaveLength(101);
+  await expect(oldest(page)).toHaveCount(0);
+
+  await loadMore(page).click();
+  await expect(cards(page)).toHaveCount(101);
+  await expect(oldest(page)).toBeVisible();
+  await expect(loadMore(page)).toHaveCount(0);
+});
+
+test("com exatamente 100 pedidos não há mais nada para carregar", async ({ page }) => {
+  await seedMany(100);
+  await openDashboard(page);
+  await expect(cards(page)).toHaveCount(100);
+  await expect(loadMore(page)).toHaveCount(0);
+});
+
+test("um pedido da segunda página muda de estado e pode ser apagado", async ({ page }) => {
+  const stored = async () => (await readQuotes()).find((quote) => quote.name === "Pedido 0");
+  await seedMany(101);
+  await openDashboard(page);
+  await loadMore(page).click();
+
+  const status = oldest(page).getByRole("combobox", { name: "Estado" });
+  await status.selectOption({ label: "Contactado" });
+  await expect.poll(async () => (await stored())?.status).toBe("contacted");
+  await expect(status).toHaveValue("contacted");
+  await expect(cards(page)).toHaveCount(101);
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await oldest(page).getByRole("button", { name: "Apagar pedido" }).click();
+  await expect(cards(page)).toHaveCount(100);
+  await expect(oldest(page)).toHaveCount(0);
+  await expect.poll(stored).toBeUndefined();
 });
 
 // Comportamento atual, defeito conhecido: depois de verificar o e-mail, entrar de novo na mesma aba não faz nada

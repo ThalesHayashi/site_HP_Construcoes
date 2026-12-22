@@ -131,3 +131,14 @@ for (const width of [1280, 390]) {
     await capture(page, `aviso-expirados-${width}.png`, { element: page.locator(".admin-expired") });
   });
 }
+
+for (const width of [1280, 390]) {
+  test(`aparência do botão de carregar mais com ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await Promise.all(Array.from({ length: 101 }, () => seedQuote()));
+    await page.goto("/admin");
+    await openDashboard(page);
+    await expect(page.getByRole("button", { name: "Carregar mais pedidos" })).toBeVisible();
+    await capture(page, `carregar-mais-${width}.png`, { element: page.locator(".admin-load-more") });
+  });
+}

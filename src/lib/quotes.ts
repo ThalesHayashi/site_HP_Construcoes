@@ -6,8 +6,10 @@ import {
   getDocs,
   limit,
   orderBy,
+  type QueryDocumentSnapshot,
   query,
   serverTimestamp,
+  startAfter,
   Timestamp,
   updateDoc,
   where,
@@ -31,9 +33,20 @@ export async function createQuote(quote: QuoteInput) {
   });
 }
 
-export async function listQuotes(): Promise<Quote[]> {
-  const snapshot = await getDocs(query(quotes(), orderBy("createdAt", "desc"), limit(100)));
-  return snapshot.docs.map((item) => quoteSchema.parse({ ...item.data(), id: item.id }));
+export const PAGE_SIZE = 100;
+
+export type QuoteCursor = QueryDocumentSnapshot;
+export type QuotePage = { quotes: Quote[]; next: QuoteCursor | null };
+
+// Pede um a mais do que mostra, para saber se há página seguinte. O cursor é o snapshot do último mostrado.
+export async function listQuotes(after: QuoteCursor | null = null): Promise<QuotePage> {
+  const cursor = after ? [startAfter(after)] : [];
+  const snapshot = await getDocs(query(quotes(), orderBy("createdAt", "desc"), ...cursor, limit(PAGE_SIZE + 1)));
+  const shown = snapshot.docs.slice(0, PAGE_SIZE);
+  return {
+    quotes: shown.map((item) => quoteSchema.parse({ ...item.data(), id: item.id })),
+    next: snapshot.docs.length > PAGE_SIZE ? (shown.at(-1) ?? null) : null,
+  };
 }
 
 export async function updateQuoteStatus(id: string, status: string) {

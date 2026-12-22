@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { deleteQuotes, findExpiredQuoteIds } from "../../lib/quotes";
-import type { Quote } from "../../schemas/quote";
+import { patchList } from "./listCache";
 import { quoteKeys } from "./useQuotes";
 
 export function useExpiredQuotes(uid: string, onError: (message: string) => void) {
@@ -24,8 +24,8 @@ export function useExpiredQuotes(uid: string, onError: (message: string) => void
     mutationFn: deleteQuotes,
     onSuccess: async (_result, ids) => {
       // Uma leitura a meio traria de volta o que acabou de ser apagado.
-      await queryClient.cancelQueries({ queryKey: quoteKeys.all });
-      queryClient.setQueryData<Quote[]>(listKey, (current) => current?.filter((item) => !ids.includes(item.id)));
+      await queryClient.cancelQueries({ queryKey: expiredKey });
+      await patchList(queryClient, listKey, (quotes) => quotes.filter((item) => !ids.includes(item.id)));
       queryClient.setQueryData<string[]>(expiredKey, []);
       await queryClient.invalidateQueries({ queryKey: quoteKeys.all });
     },

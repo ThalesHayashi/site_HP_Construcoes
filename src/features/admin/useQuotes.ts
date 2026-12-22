@@ -1,6 +1,7 @@
-import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { deleteQuote, listQuotes, updateQuoteStatus } from "../../lib/quotes";
+import { QueryClient, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { deleteQuote, listQuotes, type QuoteCursor, type QuotePage, updateQuoteStatus } from "../../lib/quotes";
 import type { Quote } from "../../schemas/quote";
+import { patchList } from "./listCache";
 
 export const quoteKeys = {
   all: ["quotes"] as const,
@@ -29,31 +30,40 @@ export function useQuotes(uid: string, onError: (message: string) => void) {
   const queryClient = useQueryClient();
   const queryKey = quoteKeys.list(uid);
 
-  const list = useQuery({
+  const list = useInfiniteQuery({
     queryKey,
-    queryFn: async () => {
+    initialPageParam: null as QuoteCursor | null,
+    queryFn: async ({ pageParam }): Promise<QuotePage> => {
       const cache = queryClient.getQueryCache();
       const started = cache.find({ queryKey });
       try {
-        return await listQuotes();
+        return await listQuotes(pageParam);
       } catch (error) {
         console.error("Could not load quote requests", error);
         // Se a sessão entretanto mudou, esta consulta já saiu da cache e o erro não interessa a ninguém.
         if (cache.find({ queryKey }) === started) {
-          onError("Não foi possível carregar os pedidos. Confirme se a conta tem acesso de administrador.");
+          onError(
+            pageParam
+              ? "Não foi possível carregar mais pedidos."
+              : "Não foi possível carregar os pedidos. Confirme se a conta tem acesso de administrador.",
+          );
         }
         throw error;
       }
     },
+    getNextPageParam: (lastPage) => lastPage.next ?? undefined,
   });
+
+  async function patch(change: (quotes: Quote[]) => Quote[]) {
+    const interrupted = await patchList(queryClient, queryKey, change);
+    if (interrupted === "more") list.fetchNextPage();
+    if (interrupted === "all") list.refetch();
+  }
 
   const statusChange = useMutation({
     mutationFn: ({ id, status }: { id: string; status: string }) => updateQuoteStatus(id, status),
-    onSuccess: (_result, { id, status }) => {
-      queryClient.setQueryData<Quote[]>(queryKey, (current) =>
-        current?.map((item) => (item.id === id ? { ...item, status } : item)),
-      );
-    },
+    onSuccess: (_result, { id, status }) =>
+      patch((quotes) => quotes.map((item) => (item.id === id ? { ...item, status } : item))),
     onError: (error) => {
       console.error("Could not update quote request", error);
       onError("Não foi possível atualizar o estado do pedido.");
@@ -62,8 +72,8 @@ export function useQuotes(uid: string, onError: (message: string) => void) {
 
   const removal = useMutation({
     mutationFn: deleteQuote,
-    onSuccess: (_result, id) => {
-      queryClient.setQueryData<Quote[]>(queryKey, (current) => current?.filter((item) => item.id !== id));
+    onSuccess: async (_result, id) => {
+      await patch((quotes) => quotes.filter((item) => item.id !== id));
       // O apagado podia estar entre os expirados.
       queryClient.invalidateQueries({ queryKey: quoteKeys.expired(uid) });
     },
@@ -74,8 +84,15 @@ export function useQuotes(uid: string, onError: (message: string) => void) {
   });
 
   return {
-    quotes: list.data ?? [],
+    quotes: list.data?.pages.flatMap((page) => page.quotes) ?? [],
     isLoading: list.isPending,
+    hasMore: list.hasNextPage,
+    isLoadingMore: list.isFetchingNextPage,
+    loadMore: () => {
+      if (list.isFetching) return;
+      onError("");
+      list.fetchNextPage();
+    },
     updateStatus: (quote: Quote, status: string) => statusChange.mutate({ id: quote.id, status }),
     removeQuote: (quote: Quote) => removal.mutate(quote.id),
   };

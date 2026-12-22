@@ -70,7 +70,8 @@
 .admin-header-actions button,
 .admin-quote-actions button,
 .admin-account-actions button,
-.admin-expired button {
+.admin-expired button,
+.admin-load-more button {
   min-height: 42px;
   padding: 0 15px;
   border: 1px solid var(--accent);
@@ -97,7 +98,8 @@
 
 .admin-account-actions button:last-child,
 .admin-quote-actions button,
-.admin-expired button {
+.admin-expired button,
+.admin-load-more button {
   color: var(--ink);
   background: transparent;
 }
@@ -122,6 +124,12 @@
 
 .admin-expired p {
   margin: 0;
+}
+
+.admin-load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
 }
 
 .admin-dashboard-header {
