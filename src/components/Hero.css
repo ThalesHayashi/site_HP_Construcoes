@@ -3,8 +3,8 @@
   min-height: 670px;
   height: min(790px, calc(100svh - 112px));
   overflow: hidden;
-  color: white;
-  background: #34372d;
+  color: var(--on-dark);
+  background: var(--hero-bg);
 }
 
 .hero-visual,
@@ -16,13 +16,23 @@
 .hero-visual {
   overflow: hidden;
   background:
-    linear-gradient(90deg, rgb(24 26 21 / 95%) 0%, rgb(24 26 21 / 82%) 35%, rgb(24 26 21 / 20%) 100%),
+    linear-gradient(
+      90deg,
+      rgb(var(--scrim-hero-rgb) / 95%) 0%,
+      rgb(var(--scrim-hero-rgb) / 82%) 35%,
+      rgb(var(--scrim-hero-rgb) / 20%) 100%
+    ),
     url("/terrain-hero.svg") center right / cover no-repeat;
 }
 .hero-shade {
   background:
-    linear-gradient(90deg, rgb(15 17 14 / 24%) 0%, rgb(18 20 16 / 12%) 56%, transparent 100%),
-    linear-gradient(0deg, rgb(15 17 14 / 45%) 0%, transparent 36%);
+    linear-gradient(
+      90deg,
+      rgb(var(--scrim-shade-rgb) / 24%) 0%,
+      rgb(var(--scrim-shade-mid-rgb) / 12%) 56%,
+      transparent 100%
+    ),
+    linear-gradient(0deg, rgb(var(--scrim-shade-rgb) / 45%) 0%, transparent 36%);
 }
 
 .hero-inner {
@@ -41,7 +51,7 @@
 }
 
 .hero .eyebrow {
-  color: rgb(255 255 255 / 78%);
+  color: rgb(var(--on-dark-rgb) / 78%);
 }
 
 .hero .eyebrow span {
@@ -57,13 +67,13 @@
 }
 
 .hero h1 span {
-  color: #dbb964;
+  color: var(--hero-highlight);
 }
 
 .hero-description {
   max-width: 420px;
   margin-bottom: 29px;
-  color: rgb(255 255 255 / 80%);
+  color: rgb(var(--on-dark-rgb) / 80%);
   font-size: 15px;
   line-height: 1.7;
 }
@@ -79,8 +89,8 @@
   align-items: center;
   gap: 9px;
   padding: 10px 0 7px;
-  border-bottom: 1px solid rgb(255 255 255 / 55%);
-  color: rgb(255 255 255 / 86%);
+  border-bottom: 1px solid rgb(var(--on-dark-rgb) / 55%);
+  color: rgb(var(--on-dark-rgb) / 86%);
   font-size: 12px;
   font-weight: 700;
   transition:
@@ -91,8 +101,8 @@
 
 .hero-secondary:hover {
   gap: 13px;
-  border-color: #e2bc64;
-  color: #e2bc64;
+  border-color: var(--gold-on-dark);
+  color: var(--gold-on-dark);
 }
 
 .hero-stamp {
@@ -106,10 +116,10 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  border: 1px solid rgb(255 255 255 / 75%);
-  outline: 1px solid rgb(255 255 255 / 75%);
+  border: 1px solid rgb(var(--on-dark-rgb) / 75%);
+  outline: 1px solid rgb(var(--on-dark-rgb) / 75%);
   outline-offset: 5px;
-  color: white;
+  color: var(--on-dark);
   transform: translateY(-50%);
   transition:
     background 180ms ease,
@@ -117,7 +127,7 @@
     transform 180ms ease;
 }
 .hero-stamp:hover {
-  background: #e2bc64;
+  background: var(--gold-on-dark);
   color: var(--dark);
   transform: translateY(-50%) scale(1.03);
 }
@@ -129,7 +139,7 @@
 }
 
 .hero-stamp strong {
-  color: #e2bc64;
+  color: var(--gold-on-dark);
   font-family: "Manrope", sans-serif;
   font-size: 55px;
   font-weight: 500;
@@ -151,15 +161,15 @@
   align-items: center;
   justify-content: space-between;
   padding: 17px 0;
-  border-top: 1px solid rgb(255 255 255 / 35%);
-  color: rgb(255 255 255 / 76%);
+  border-top: 1px solid rgb(var(--on-dark-rgb) / 35%);
+  color: rgb(var(--on-dark-rgb) / 76%);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.14em;
 }
 
 .hero-bottom a {
-  color: #e2bc64;
+  color: var(--gold-on-dark);
   font-size: 19px;
 }
 
@@ -173,8 +183,8 @@
 
 .hero-services a {
   padding: 7px 11px;
-  border: 1px solid rgb(255 255 255 / 30%);
-  color: rgb(255 255 255 / 82%);
+  border: 1px solid rgb(var(--on-dark-rgb) / 30%);
+  color: rgb(var(--on-dark-rgb) / 82%);
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -185,8 +195,8 @@
 }
 
 .hero-services a:hover {
-  border-color: #e2bc64;
-  background: #e2bc64;
+  border-color: var(--gold-on-dark);
+  background: var(--gold-on-dark);
   color: var(--dark);
 }
 
@@ -218,8 +228,8 @@
 
   .hero-shade {
     background:
-      linear-gradient(90deg, rgb(15 17 14 / 38%), rgb(18 20 16 / 18%)),
-      linear-gradient(0deg, rgb(15 17 14 / 45%), transparent 55%);
+      linear-gradient(90deg, rgb(var(--scrim-shade-rgb) / 38%), rgb(var(--scrim-shade-mid-rgb) / 18%)),
+      linear-gradient(0deg, rgb(var(--scrim-shade-rgb) / 45%), transparent 55%);
   }
 
   .hero-inner {

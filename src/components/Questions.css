@@ -1,6 +1,6 @@
 .questions {
   padding: 96px 0 104px;
-  background: #e9e5db;
+  background: var(--surface-alt);
 }
 
 .questions-inner {
@@ -21,11 +21,11 @@
 }
 
 .question {
-  border-top: 1px solid #cfc8ba;
+  border-top: 1px solid var(--rule-strong);
 }
 
 .question:last-child {
-  border-bottom: 1px solid #cfc8ba;
+  border-bottom: 1px solid var(--rule-strong);
 }
 
 .question summary {

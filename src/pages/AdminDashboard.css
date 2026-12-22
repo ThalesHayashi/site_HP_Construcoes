@@ -2,7 +2,7 @@
   min-height: 100vh;
   padding: 48px 24px;
   color: var(--ink);
-  background: #e9e5db;
+  background: var(--surface-alt);
 }
 
 .admin-card,
@@ -59,10 +59,10 @@
 .admin-quote-actions select {
   min-height: 45px;
   padding: 10px 12px;
-  border: 1px solid #817c72;
+  border: 1px solid var(--field-border);
   border-radius: 4px;
   color: var(--ink);
-  background: white;
+  background: var(--surface-raised);
   font: inherit;
 }
 
@@ -73,7 +73,7 @@
   min-height: 42px;
   padding: 0 15px;
   border: 1px solid var(--accent);
-  color: white;
+  color: var(--on-dark);
   background: var(--accent);
   font: inherit;
   font-size: 12px;
@@ -104,7 +104,7 @@
   margin-top: 18px;
   padding: 12px 14px;
   color: var(--ink);
-  background: #eeece4;
+  background: var(--surface-note);
   font-size: 13px;
   line-height: 1.6;
 }

@@ -2,8 +2,8 @@
 
 :root {
   font-family: "DM Sans", sans-serif;
-  color: #080807;
-  background: #f5f2eb;
+  color: var(--ink);
+  background: var(--paper);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -14,6 +14,31 @@
   --muted: #625e56;
   --accent: #765b28;
   --rule: #d9d4c9;
+  --surface-alt: #e9e5db;
+  --surface-card: #fbfaf6;
+  --surface-note: #eeece4;
+  --surface-raised: #fff;
+  --hero-bg: #34372d;
+  --on-dark: #fff;
+  --body-text: #4f4b43;
+  --note-text: #5f5a50;
+  --required: #a64b37;
+  --card-link: #5e4b26;
+  --link-underline: #8b6d31;
+  --note-marker: #9c7b38;
+  --gold-hover: #d8b45f;
+  --gold-on-dark: #e2bc64;
+  --hero-highlight: #dbb964;
+  --rule-strong: #cfc8ba;
+  --field-border: #817c72;
+  --card-border-hover: #b69a5e;
+  --surface-alt-rgb: 233 229 219;
+  --on-dark-rgb: 255 255 255;
+  --gold-rgb: 201 161 77;
+  --shadow-rgb: 35 32 26;
+  --scrim-hero-rgb: 24 26 21;
+  --scrim-shade-rgb: 15 17 14;
+  --scrim-shade-mid-rgb: 18 20 16;
 }
 
 * {
@@ -107,7 +132,7 @@ h2 {
 }
 
 .button:hover {
-  background: #d8b45f;
+  background: var(--gold-hover);
   transform: translateY(-2px);
 }
 

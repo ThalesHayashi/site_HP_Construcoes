@@ -1,13 +1,13 @@
 .site-header {
   position: relative;
   z-index: 3;
-  color: white;
+  color: var(--on-dark);
   background: var(--dark);
 }
 
 .site-header :focus-visible,
 .hero :focus-visible {
-  outline-color: #fff;
+  outline-color: var(--on-dark);
 }
 
 .header-inner {
@@ -42,12 +42,12 @@
 }
 
 .main-nav > a:not(.nav-cta) {
-  color: rgb(255 255 255 / 75%);
+  color: rgb(var(--on-dark-rgb) / 75%);
   transition: color 160ms ease;
 }
 
 .main-nav > a:not(.nav-cta):hover {
-  color: white;
+  color: var(--on-dark);
 }
 
 .nav-cta {
@@ -55,7 +55,7 @@
   align-items: center;
   gap: 12px;
   padding: 13px 17px;
-  border: 1px solid rgb(255 255 255 / 40%);
+  border: 1px solid rgb(var(--on-dark-rgb) / 40%);
   transition:
     color 160ms ease,
     background 160ms ease;
@@ -63,7 +63,7 @@
 
 .nav-cta:hover {
   color: var(--dark);
-  background: white;
+  background: var(--on-dark);
 }
 
 .menu-toggle {
@@ -93,14 +93,14 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    border: 1px solid rgb(255 255 255 / 45%);
+    border: 1px solid rgb(var(--on-dark-rgb) / 45%);
     background: transparent;
   }
 
   .menu-toggle span {
     width: 17px;
     height: 1px;
-    background: white;
+    background: var(--on-dark);
   }
 
   .main-nav {
@@ -122,7 +122,7 @@
 
   .main-nav > a:not(.nav-cta) {
     padding: 15px 0;
-    border-bottom: 1px solid rgb(255 255 255 / 20%);
+    border-bottom: 1px solid rgb(var(--on-dark-rgb) / 20%);
   }
 
   .nav-cta {
