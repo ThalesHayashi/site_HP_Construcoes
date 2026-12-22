@@ -57,5 +57,4 @@ export const quoteSchema = z.object({
 });
 
 export type QuoteInput = z.infer<typeof quoteInputSchema>;
-export type QuoteStatus = z.infer<typeof quoteStatusSchema>;
 export type Quote = z.infer<typeof quoteSchema>;

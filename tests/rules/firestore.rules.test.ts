@@ -20,7 +20,8 @@ import {
 } from "firebase/firestore";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { adminEmail, firestoreEmulator } from "../../e2e/support/env";
-import { quoteInputSchema } from "../../src/schemas/quote";
+import { serviceOptions } from "../../src/lib/quoteConstants";
+import { quoteInputSchema, quoteStatusSchema } from "../../src/schemas/quote";
 
 const minute = 60_000;
 const day = 24 * 60 * minute;
@@ -104,6 +105,13 @@ describe("criação de pedidos", () => {
   ])("aceita %s", async (_, overrides) => {
     await assertSucceeds(create(quote(overrides)));
     expectSameInSchema(Object.keys(overrides), quote(overrides), true);
+  });
+
+  // Gerado a partir do código: um serviço novo sem a mudança em firestore.rules falha aqui.
+  // A lista literal acima fica, porque apanha uma remoção acidental.
+  test.each(serviceOptions.map(({ value }) => value))("aceita o serviço %s oferecido no formulário", async (code) => {
+    await assertSucceeds(create(quote({ serviceCode: code })));
+    expectSameInSchema(["serviceCode"], quote({ serviceCode: code }), true);
   });
 
   test.each([
@@ -211,6 +219,14 @@ describe("atualização pelo admin", () => {
 
   test.each(["new", "contacted", "closed"])("aceita o estado %s com updatedAt", async (status) => {
     await assertSucceeds(update({ status, updatedAt: serverTimestamp() }));
+  });
+
+  test.each(quoteStatusSchema.options)("aceita o estado %s oferecido no painel", async (status) => {
+    await assertSucceeds(update({ status, updatedAt: serverTimestamp() }));
+  });
+
+  test("o schema também recusa o estado desconhecido", () => {
+    expect(quoteStatusSchema.safeParse("apagado").success).toBe(false);
   });
 
   test.each<[string, () => Record<string, unknown>]>([
