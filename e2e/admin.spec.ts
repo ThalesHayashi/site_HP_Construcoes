@@ -1,0 +1,318 @@
+import { randomUUID } from "node:crypto";
+import type { Page } from "@playwright/test";
+import { openDashboard, reloadDashboard, signIn } from "./support/dashboard";
+import {
+  createAccount,
+  readAccounts,
+  readQuotes,
+  readSentEmails,
+  seedQuote,
+  setRules,
+  verifyAccount,
+} from "./support/emulator";
+import { adminEmail } from "./support/env";
+import { expect, test } from "./support/fixtures";
+
+test.use({ timezoneId: "Europe/Lisbon" });
+
+const emailBox = (page: Page) => page.getByRole("textbox", { name: "E-mail" });
+const passwordBox = (page: Page) => page.getByLabel("Palavra-passe", { exact: true });
+const dashboard = (page: Page) => page.getByRole("heading", { name: "Pedidos de orçamento" });
+const cards = (page: Page) => page.getByRole("article");
+const card = (page: Page, name: string) => cards(page).filter({ has: page.getByRole("heading", { name }) });
+const empty = (page: Page) => page.getByText("Ainda não há pedidos registados.");
+
+/** Devolve os e-mails enviados a partir de agora: o emulador não apaga os de testes anteriores. */
+async function trackEmails() {
+  const before = (await readSentEmails()).length;
+  return async () => (await readSentEmails()).slice(before);
+}
+
+/** Utilizadores que o SDK guardou no navegador: é o que mantém a sessão. */
+const persistedUsers = (page: Page) =>
+  page.evaluate(async () => {
+    const done = <T>(request: IDBRequest<T>) =>
+      new Promise<T>((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    const db = await done(indexedDB.open("firebaseLocalStorageDb"));
+    const store = db.transaction("firebaseLocalStorage").objectStore("firebaseLocalStorage");
+    const keys = await done(store.getAllKeys());
+    db.close();
+    return keys.filter((key) => String(key).startsWith("firebase:authUser:"));
+  });
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/admin");
+});
+
+// Comportamento atual, defeito conhecido: a mensagem é o erro técnico do Firebase, em inglês.
+test("palavra-passe errada não dá acesso", async ({ page }) => {
+  const { email } = await createAccount();
+  await signIn(page, { email, password: randomUUID() });
+  await expect(page.getByRole("status")).toHaveText("Firebase: Error (auth/wrong-password).");
+  await expect(dashboard(page)).toHaveCount(0);
+});
+
+test("uma conta que não é a do administrador é recusada e fica sem sessão", async ({ page }) => {
+  await seedQuote();
+  await signIn(page, await createAccount({ email: "outra@example.com" }));
+  await expect(page.getByRole("status")).toHaveText("Esta conta não está autorizada para o painel.");
+  await expect.poll(() => persistedUsers(page)).toEqual([]);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Iniciar sessão" })).toBeVisible();
+  await expect(cards(page)).toHaveCount(0);
+});
+
+// Comportamento atual, defeito conhecido: qualquer visitante pode criar a conta do administrador, se ainda não existir.
+test("criar a conta de administrador envia a confirmação e não dá acesso", async ({ page }) => {
+  const newEmails = await trackEmails();
+  await passwordBox(page).fill(randomUUID());
+  await page.getByRole("button", { name: "Criar conta de administrador" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Conta criada. Confirme o endereço no e-mail recebido antes de aceder aos pedidos.",
+  );
+  await expect(dashboard(page)).toHaveCount(0);
+  await expect.poll(() => persistedUsers(page)).toEqual([]);
+  const accounts = await readAccounts();
+  expect(accounts).toMatchObject([{ email: adminEmail }]);
+  expect(accounts[0]?.emailVerified ?? false).toBe(false);
+  expect(await newEmails()).toEqual([{ email: adminEmail, requestType: "VERIFY_EMAIL" }]);
+});
+
+test("não cria conta com outro e-mail", async ({ page }) => {
+  await emailBox(page).fill("outra@example.com");
+  await passwordBox(page).fill(randomUUID());
+  await page.getByRole("button", { name: "Criar conta de administrador" }).click();
+  await expect(page.getByRole("status")).toHaveText("Use o e-mail administrador configurado para este painel.");
+  expect(await readAccounts()).toEqual([]);
+});
+
+test("não cria conta com palavra-passe de menos de 8 caracteres", async ({ page }) => {
+  await passwordBox(page).fill(randomUUID().slice(0, 7));
+  await page.getByRole("button", { name: "Criar conta de administrador" }).click();
+  await expect(page.getByRole("status")).toHaveText("A palavra-passe deve ter pelo menos 8 caracteres.");
+  expect(await readAccounts()).toEqual([]);
+});
+
+test("conta por verificar não vê pedidos e recebe novo e-mail de confirmação", async ({ page }) => {
+  const newEmails = await trackEmails();
+  await seedQuote();
+  await signIn(page, await createAccount({ verified: false }));
+  await expect(page.getByRole("status")).toHaveText(
+    "Enviámos um novo link de confirmação. Verifique a caixa de entrada e confirme o e-mail.",
+  );
+  await expect(dashboard(page)).toHaveCount(0);
+  await expect(cards(page)).toHaveCount(0);
+  expect(await newEmails()).toEqual([{ email: adminEmail, requestType: "VERIFY_EMAIL" }]);
+});
+
+test("recuperar palavra-passe envia o e-mail e mostra a confirmação", async ({ page }) => {
+  const newEmails = await trackEmails();
+  await createAccount();
+  await page.getByRole("button", { name: "Recuperar palavra-passe" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Se a conta existir, receberá um link para redefinir a palavra-passe.",
+  );
+  expect(await newEmails()).toEqual([{ email: adminEmail, requestType: "PASSWORD_RESET" }]);
+});
+
+test("recuperar palavra-passe sem e-mail pede o e-mail e não envia nada", async ({ page }) => {
+  const newEmails = await trackEmails();
+  await emailBox(page).fill("");
+  await page.getByRole("button", { name: "Recuperar palavra-passe" }).click();
+  await expect(page.getByRole("status")).toHaveText("Indique primeiro o seu e-mail.");
+  expect(await newEmails()).toEqual([]);
+});
+
+test("lista os pedidos do mais recente para o mais antigo, com os dados do cartão", async ({ page }) => {
+  await seedQuote({ name: "Antigo", createdAt: new Date("2026-01-10T09:00:00Z") });
+  await seedQuote({
+    clientType: "empresa",
+    name: "Rui Costa",
+    company: "Obras Lda",
+    location: "Guimarães",
+    phone: "912 345 678",
+    email: "rui@example.com",
+    serviceCode: "demolicao",
+    plotSize: "500 m²",
+    details: "Muro antigo.",
+    createdAt: new Date("2026-03-15T10:30:00Z"),
+  });
+  await seedQuote({ name: "Intermédio", createdAt: new Date("2026-02-01T09:00:00Z") });
+  await signIn(page, await createAccount());
+
+  await expect(cards(page).getByRole("heading")).toHaveText(["Rui Costa", "Intermédio", "Antigo"]);
+  const rui = card(page, "Rui Costa");
+  await expect(rui.getByText("Obras Lda · Guimarães")).toBeVisible();
+  await expect(rui.getByText("15/03/2026, 10:30:00")).toBeVisible();
+  await expect(rui.getByRole("definition")).toHaveText([
+    "Demolição",
+    "912 345 678",
+    "rui@example.com",
+    "500 m²",
+    "Muro antigo.",
+  ]);
+  await expect(rui.getByRole("combobox", { name: "Estado" })).toHaveValue("new");
+  const old = card(page, "Antigo");
+  await expect(old.getByText("Particular · Braga")).toBeVisible();
+  await expect(old.getByText("Não indicada")).toBeVisible();
+  await expect(old.getByText("Não indicados")).toBeVisible();
+
+  // Comportamento atual, defeito conhecido: sem indicativo (351) o WhatsApp não encontra o número.
+  const message = "Olá Rui Costa, recebemos o seu pedido de orçamento para Demolição.";
+  await expect(rui.getByRole("link", { name: "Contactar por WhatsApp" })).toHaveAttribute(
+    "href",
+    `https://wa.me/912345678?text=${encodeURIComponent(message)}`,
+  );
+});
+
+test("sem pedidos mostra o painel vazio; a sessão sobrevive ao reload e pode ser terminada", async ({ page }) => {
+  await openDashboard(page);
+  // Após o reload de openDashboard, com a leitura terminada: vazio e sem erro.
+  await expect(dashboard(page)).toBeVisible();
+  await expect(empty(page)).toBeVisible();
+  await expect(page.getByRole("status")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Terminar sessão" }).click();
+  await expect(page.getByRole("button", { name: "Iniciar sessão" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Iniciar sessão" })).toBeVisible();
+  await expect(dashboard(page)).toHaveCount(0);
+});
+
+test("mudar o estado fica guardado na base de dados", async ({ page }) => {
+  await seedQuote();
+  await openDashboard(page);
+  const status = page.getByRole("combobox", { name: "Estado" });
+  await status.selectOption({ label: "Contactado" });
+  await expect.poll(async () => (await readQuotes())[0]?.status).toBe("contacted");
+  expect((await readQuotes())[0]?.updatedAt).toBeInstanceOf(Date);
+  await expect(status).toHaveValue("contacted");
+
+  await reloadDashboard(page);
+  await expect(status).toHaveValue("contacted");
+});
+
+// As regras do emulador passam a recusar escritas com o painel já aberto: a falha é determinística.
+test.describe("escrita recusada", () => {
+  const readOnly = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents { match /{document=**} { allow read: if true; } }
+}`;
+
+  test.afterEach(() => setRules());
+
+  test("falha ao mudar o estado mostra o erro e mantém o estado anterior", async ({ page }) => {
+    await seedQuote();
+    await openDashboard(page);
+    await setRules(readOnly);
+    const status = page.getByRole("combobox", { name: "Estado" });
+    await status.selectOption({ label: "Contactado" });
+    await expect(page.getByRole("status")).toHaveText("Não foi possível atualizar o estado do pedido.");
+    await expect(status).toHaveValue("new");
+    expect(await readQuotes()).toMatchObject([{ status: "new" }]);
+  });
+
+  test("falha ao apagar mostra o erro e mantém o pedido", async ({ page }) => {
+    await seedQuote({ name: "Ana" });
+    await openDashboard(page);
+    await setRules(readOnly);
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Apagar pedido" }).click();
+    await expect(page.getByRole("status")).toHaveText("Não foi possível apagar o pedido.");
+    await expect(card(page, "Ana")).toBeVisible();
+    expect(await readQuotes()).toHaveLength(1);
+  });
+});
+
+test("apagar pede confirmação: recusada mantém, aceite remove da base de dados", async ({ page }) => {
+  await seedQuote({ name: "Ana" });
+  await openDashboard(page);
+  const remove = page.getByRole("button", { name: "Apagar pedido" });
+
+  let refused = false;
+  page.once("dialog", async (dialog) => {
+    await dialog.dismiss();
+    refused = true;
+  });
+  await remove.click();
+  await expect.poll(() => refused).toBe(true);
+  // O Firestore envia as escritas por ordem: quando esta chegar, um apagar indevido já teria chegado.
+  // Recarregar logo a seguir podia cancelá-lo a meio e o teste passaria à mesma.
+  await page.getByRole("combobox", { name: "Estado" }).selectOption({ label: "Contactado" });
+  await expect.poll(async () => (await readQuotes())[0]?.status).toBe("contacted");
+  await reloadDashboard(page);
+  await expect(card(page, "Ana")).toBeVisible();
+  expect(await readQuotes()).toHaveLength(1);
+
+  let question = "";
+  page.once("dialog", (dialog) => {
+    question = dialog.message();
+    return dialog.accept();
+  });
+  await remove.click();
+  await expect(empty(page)).toBeVisible();
+  expect(question).toBe("Apagar o pedido de Ana? Esta ação não pode ser desfeita.");
+  await expect.poll(readQuotes).toEqual([]);
+});
+
+// Comportamento atual, defeito conhecido: abrir o painel apaga os expirados sem avisar nem pedir confirmação.
+test("abrir o painel apaga da base de dados os pedidos expirados e mantém os válidos", async ({ page }) => {
+  await seedQuote({ name: "Expirado", expiresAt: new Date(Date.now() - 60_000) });
+  await seedQuote({ name: "Válido", expiresAt: new Date(Date.now() + 60 * 60 * 1000) });
+  await openDashboard(page);
+  await expect(cards(page).getByRole("heading")).toHaveText(["Válido"]);
+  expect((await readQuotes()).map((quote) => quote.name)).toEqual(["Válido"]);
+});
+
+// Comportamento atual, defeito conhecido: só aparecem os 100 mais recentes, sem paginação nem aviso.
+test("com 101 pedidos mostra 100 e esconde o mais antigo", async ({ page }) => {
+  const start = Date.parse("2026-01-01T00:00:00Z");
+  await Promise.all(
+    Array.from({ length: 101 }, (_, index) =>
+      seedQuote({ name: `Pedido ${index}`, createdAt: new Date(start + index * 60_000) }),
+    ),
+  );
+  await openDashboard(page);
+  await expect(cards(page)).toHaveCount(100);
+  await expect(card(page, "Pedido 100")).toBeVisible();
+  await expect(card(page, "Pedido 0")).toHaveCount(0);
+  expect(await readQuotes()).toHaveLength(101);
+});
+
+// Comportamento atual, defeito conhecido: depois de verificar o e-mail, entrar de novo na mesma aba não faz nada
+// (fica no login, sem mensagem); só um reload posterior abre o painel.
+test("verificar o e-mail e entrar de novo na mesma aba fica no login sem explicação", async ({ page }) => {
+  await seedQuote({ name: "Escondido" });
+  const account = await createAccount({ verified: false });
+  await signIn(page, account);
+  await expect(page.getByRole("status")).toContainText("Enviámos um novo link");
+
+  await verifyAccount(account.localId);
+  await signIn(page, account);
+  await expect(passwordBox(page)).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Iniciar sessão" })).toBeEnabled();
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(dashboard(page)).toHaveCount(0);
+
+  await page.reload();
+  await expect(card(page, "Escondido")).toBeVisible();
+});
+
+// Comportamento atual, defeito conhecido: recarregar depois de verificar abre o painel com a sessão antiga, que as
+// regras ainda consideram por verificar: aparece erro de acesso e nenhum pedido.
+test("verificar o e-mail e recarregar a página mostra erro ao carregar os pedidos", async ({ page }) => {
+  await seedQuote({ name: "Escondido" });
+  const account = await createAccount({ verified: false });
+  await signIn(page, account);
+  await expect(page.getByRole("status")).toContainText("Enviámos um novo link");
+
+  await verifyAccount(account.localId);
+  await page.reload();
+  await expect(page.getByRole("status")).toHaveText(
+    "Não foi possível carregar os pedidos. Confirme se a conta tem acesso de administrador.",
+  );
+  await expect(cards(page)).toHaveCount(0);
+});
