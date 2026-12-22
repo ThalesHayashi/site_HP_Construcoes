@@ -1,51 +1,34 @@
+import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { type SubmitEvent, useEffect, useState } from "react";
+import { createAdminQueryClient, quoteKeys, useQuotes } from "../features/admin/useQuotes";
 import { isAdmin, logOut, observeSession, recoverPassword, sendVerification, signIn, type User } from "../lib/auth";
 import { adminEmail } from "../lib/firebase";
 import { serviceLabels, statusLabels } from "../lib/quoteConstants";
-import { deleteExpiredQuotes, deleteQuote, listQuotes, updateQuoteStatus } from "../lib/quotes";
-import type { Quote } from "../schemas/quote";
 import "./AdminDashboard.css";
 
-function AdminDashboard() {
+function AdminPanel() {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<User | null>(null);
-  const [quotes, setQuotes] = useState<Quote[]>([]);
   const [email, setEmail] = useState(adminEmail || "");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const authorized = Boolean(user?.emailVerified) && isAdmin(user);
+  const { quotes, isLoading, updateStatus, removeQuote } = useQuotes({
+    uid: user?.uid ?? "",
+    enabled: authorized,
+    onError: setMessage,
+  });
 
-  useEffect(() => observeSession(setUser), []);
-
-  useEffect(() => {
-    if (!user?.emailVerified || !isAdmin(user)) {
-      setQuotes([]);
-      return;
-    }
-
-    let active = true;
-    setBusy(true);
-    async function loadQuotes() {
-      await deleteExpiredQuotes();
-      return listQuotes();
-    }
-
-    loadQuotes()
-      .then((loaded) => {
-        if (active) setQuotes(loaded);
-      })
-      .catch((error) => {
-        console.error("Could not load quote requests", error);
-        if (active)
-          setMessage("Não foi possível carregar os pedidos. Confirme se a conta tem acesso de administrador.");
-      })
-      .finally(() => {
-        if (active) setBusy(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [user]);
+  useEffect(
+    () =>
+      observeSession((next) => {
+        // Outra sessão: nada do que foi lido com a anterior fica em memória.
+        queryClient.removeQueries({ queryKey: quoteKeys.all });
+        setUser(next);
+      }),
+    [queryClient],
+  );
 
   async function handleLogin(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -85,28 +68,7 @@ function AdminDashboard() {
     }
   }
 
-  async function updateStatus(quote: Quote, status: string) {
-    try {
-      await updateQuoteStatus(quote.id, status);
-      setQuotes((current) => current.map((item) => (item.id === quote.id ? { ...item, status } : item)));
-    } catch (error) {
-      console.error("Could not update quote request", error);
-      setMessage("Não foi possível atualizar o estado do pedido.");
-    }
-  }
-
-  async function removeQuote(quote: Quote) {
-    if (!window.confirm(`Apagar o pedido de ${quote.name}? Esta ação não pode ser desfeita.`)) return;
-    try {
-      await deleteQuote(quote.id);
-      setQuotes((current) => current.filter((item) => item.id !== quote.id));
-    } catch (error) {
-      console.error("Could not delete quote request", error);
-      setMessage("Não foi possível apagar o pedido.");
-    }
-  }
-
-  if (!user?.emailVerified || !isAdmin(user)) {
+  if (!user || !authorized) {
     return (
       <main className="admin-page">
         <div className="admin-card">
@@ -178,8 +140,8 @@ function AdminDashboard() {
             {message}
           </p>
         )}
-        {busy && <p role="status">A carregar pedidos...</p>}
-        {!busy && quotes.length === 0 && <p className="admin-empty">Ainda não há pedidos registados.</p>}
+        {isLoading && <p role="status">A carregar pedidos...</p>}
+        {!isLoading && quotes.length === 0 && <p className="admin-empty">Ainda não há pedidos registados.</p>}
         <div className="admin-quote-list">
           {quotes.map((quote) => (
             <article className="admin-quote-card" key={quote.id}>
@@ -241,6 +203,16 @@ function AdminDashboard() {
         </div>
       </div>
     </main>
+  );
+}
+
+// O fornecedor fica aqui para o TanStack Query ir só no chunk do painel.
+function AdminDashboard() {
+  const [queryClient] = useState(createAdminQueryClient);
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AdminPanel />
+    </QueryClientProvider>
   );
 }
 
