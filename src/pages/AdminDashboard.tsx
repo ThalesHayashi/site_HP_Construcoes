@@ -1,18 +1,17 @@
-import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
-import { type SubmitEvent, useEffect, useState } from "react";
-import { createAdminQueryClient, quoteKeys, useQuotes } from "../features/admin/useQuotes";
-import { isAdmin, logOut, observeSession, recoverPassword, sendVerification, signIn, type User } from "../lib/auth";
-import { adminEmail } from "../lib/firebase";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { useState } from "react";
+import AdminLogin from "../features/admin/AdminLogin";
+import { useLogin } from "../features/admin/useLogin";
+import { createAdminQueryClient, useQuotes } from "../features/admin/useQuotes";
+import { useSession } from "../features/admin/useSession";
+import { isAdmin, logOut } from "../lib/auth";
 import { serviceLabels, statusLabels } from "../lib/quoteConstants";
 import "./AdminDashboard.css";
 
 function AdminPanel() {
-  const queryClient = useQueryClient();
-  const [user, setUser] = useState<User | null>(null);
-  const [email, setEmail] = useState(adminEmail || "");
-  const [password, setPassword] = useState("");
+  const user = useSession();
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
+  const login = useLogin(setMessage);
   const authorized = Boolean(user?.emailVerified) && isAdmin(user);
   const { quotes, isLoading, updateStatus, removeQuote } = useQuotes({
     uid: user?.uid ?? "",
@@ -20,103 +19,8 @@ function AdminPanel() {
     onError: setMessage,
   });
 
-  useEffect(
-    () =>
-      observeSession((next) => {
-        // Outra sessão: nada do que foi lido com a anterior fica em memória.
-        queryClient.removeQueries({ queryKey: quoteKeys.all });
-        setUser(next);
-      }),
-    [queryClient],
-  );
-
-  async function handleLogin(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setMessage("");
-    try {
-      const account = await signIn(email.trim(), password);
-      await account.reload();
-      if (!isAdmin(account)) {
-        await logOut();
-        throw new Error("Esta conta não está autorizada para o painel.");
-      }
-      if (!account.emailVerified) {
-        await sendVerification(account);
-        setMessage("Enviámos um novo link de confirmação. Verifique a caixa de entrada e confirme o e-mail.");
-      }
-      setPassword("");
-    } catch (error) {
-      console.error("Admin sign-in failed", error);
-      setMessage((error instanceof Error && error.message) || "Não foi possível iniciar sessão.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handlePasswordReset() {
-    if (!email.trim()) {
-      setMessage("Indique primeiro o seu e-mail.");
-      return;
-    }
-    try {
-      await recoverPassword(email.trim());
-      setMessage("Se a conta existir, receberá um link para redefinir a palavra-passe.");
-    } catch (error) {
-      console.error("Password reset failed", error);
-      setMessage("Não foi possível enviar o link de recuperação.");
-    }
-  }
-
   if (!user || !authorized) {
-    return (
-      <main className="admin-page">
-        <div className="admin-card">
-          <a className="admin-back-link" href="/">
-            ← Voltar ao site
-          </a>
-          <p className="eyebrow">HP CONSTRUÇÕES / ADMINISTRAÇÃO</p>
-          <h1>Painel de pedidos</h1>
-          <p className="admin-intro">Entre com a conta autorizada para consultar pedidos de orçamento.</p>
-          <form className="admin-login-form" onSubmit={handleLogin}>
-            <label>
-              E-mail
-              <input
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Palavra-passe
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                minLength={8}
-                required
-              />
-            </label>
-            <button type="submit" disabled={busy}>
-              {busy ? "A validar..." : "Iniciar sessão"}
-            </button>
-          </form>
-          <div className="admin-account-actions">
-            <button type="button" onClick={handlePasswordReset}>
-              Recuperar palavra-passe
-            </button>
-          </div>
-          {message && (
-            <p className="admin-message" role="status">
-              {message}
-            </p>
-          )}
-        </div>
-      </main>
-    );
+    return <AdminLogin {...login} message={message} />;
   }
 
   return (
