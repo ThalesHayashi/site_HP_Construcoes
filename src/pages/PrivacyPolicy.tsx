@@ -9,7 +9,7 @@ function PrivacyPolicy() {
         </a>
         <p className="eyebrow">HP CONSTRUÇÕES / PRIVACIDADE</p>
         <h1>Política de privacidade</h1>
-        <p className="privacy-updated">Última atualização: 21 de dezembro de 2026</p>
+        <p className="privacy-updated">Última atualização: 22 de dezembro de 2026</p>
 
         <h2>Responsável pelo tratamento</h2>
         <p>
@@ -33,9 +33,9 @@ function PrivacyPolicy() {
 
         <h2>Conservação</h2>
         <p>
-          O prazo de conservação é de 730 dias. No plano atual, os pedidos expirados são removidos quando o painel
-          administrativo executa a limpeza; poderão permanecer armazenados até essa visita. Pode solicitar a eliminação
-          antes desse prazo através do contacto indicado nesta página.
+          O prazo de conservação é de 730 dias. Terminado o prazo, o painel administrativo avisa o responsável, que
+          confirma a eliminação; até lá, os pedidos poderão permanecer armazenados. Pode solicitar a eliminação antes
+          desse prazo através do contacto indicado nesta página.
         </p>
 
         <h2>Os seus direitos</h2>
