@@ -18,8 +18,9 @@ import {
   Timestamp,
   updateDoc,
 } from "firebase/firestore";
-import { afterAll, beforeAll, beforeEach, describe, test } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { adminEmail, firestoreEmulator } from "../../e2e/support/env";
+import { quoteInputSchema } from "../../src/schemas/quote";
 
 const minute = 60_000;
 const day = 24 * 60 * minute;
@@ -59,12 +60,23 @@ const quote = (overrides: Record<string, unknown> = {}): Record<string, unknown>
 const create = (data: Record<string, unknown>) =>
   addDoc(collection(env.unauthenticatedContext().firestore(), "quoteRequests"), data);
 
+// Paridade com o schema Zod: os mesmos casos têm de dar o mesmo resultado nos dois.
+// Os campos que não vêm do formulário só existem nas regras, por isso esses casos ficam de fora.
+const notFromForm = ["privacyNoticeVersion", "privacyNoticeAccepted", "status", "createdAt", "expiresAt"];
+
+function expectSameInSchema(changed: string[], data: Record<string, unknown>, accepted: boolean) {
+  if (changed.some((field) => notFromForm.includes(field))) return;
+  const input = Object.fromEntries(Object.entries(data).filter(([field]) => !notFromForm.includes(field)));
+  expect(quoteInputSchema.safeParse(input).success).toBe(accepted);
+}
+
 describe("criação de pedidos", () => {
   test.each([
     ["particular", {}],
     ["empresa", { clientType: "empresa", company: "Obras Lda" }],
   ])("aceita um pedido válido de %s", async (_, overrides) => {
     await assertSucceeds(create(quote(overrides)));
+    expectSameInSchema(Object.keys(overrides), quote(overrides), true);
   });
 
   test.each<[string, Record<string, unknown>]>([
@@ -81,11 +93,17 @@ describe("criação de pedidos", () => {
     ["localidade com 160", { location: text(160) }],
     ["área com 100", { plotSize: text(100) }],
     ["detalhes com 2000", { details: text(2000) }],
+    // O size() das regras conta unidades UTF-16, como o .length: um emoji vale 2.
+    ["nome com 120 acentuadas", { name: "é".repeat(120) }],
+    ["nome com 60 emojis", { name: "😀".repeat(60) }],
+    ["telefone com 4 emojis", { phone: "😀".repeat(4) }],
+    ["e-mail com quebra de linha", { email: "ma\nria@example.com" }],
     ...["limpeza-terreno", "remocao-pedras", "nivelamento", "preparacao-construcao", "outro"].map(
       (serviceCode): [string, Record<string, unknown>] => [`serviço ${serviceCode}`, { serviceCode }],
     ),
   ])("aceita %s", async (_, overrides) => {
     await assertSucceeds(create(quote(overrides)));
+    expectSameInSchema(Object.keys(overrides), quote(overrides), true);
   });
 
   test.each([
@@ -101,6 +119,8 @@ describe("criação de pedidos", () => {
     ["nome vazio", { name: "" }],
     ["nome com 121", { name: text(121) }],
     ["nome numérico", { name: 1 }],
+    ["nome com 61 emojis", { name: "😀".repeat(61) }],
+    ["telefone com 3 emojis", { phone: "😀".repeat(3) }],
     ["empresa sem nome", { clientType: "empresa", company: "" }],
     ["empresa com 161", { clientType: "empresa", company: text(161) }],
     ["empresa que não é texto", { company: null }],
@@ -129,6 +149,7 @@ describe("criação de pedidos", () => {
     ["campo a mais", { extra: "x" }],
   ])("recusa %s", async (_, overrides) => {
     await assertFails(create(quote(overrides)));
+    expectSameInSchema(Object.keys(overrides), quote(overrides), false);
   });
 
   test.each<[string, () => unknown]>([
@@ -143,6 +164,7 @@ describe("criação de pedidos", () => {
     const data = quote();
     delete data[field];
     await assertFails(create(data));
+    expectSameInSchema([field], data, false);
   });
 });
 

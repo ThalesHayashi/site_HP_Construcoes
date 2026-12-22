@@ -21,42 +21,12 @@ import {
 } from "firebase/firestore";
 import { type SubmitEvent, useEffect, useState } from "react";
 import { adminEmail, auth, db, sendEmailVerification } from "../lib/firebase";
+import { serviceLabels, statusLabels } from "../lib/quoteConstants";
+import { type Quote, quoteSchema } from "../schemas/quote";
 import "./AdminDashboard.css";
 
-const statusLabels = {
-  new: "Novo",
-  contacted: "Contactado",
-  closed: "Concluído",
-};
-
-const serviceLabels: Record<string, string> = {
-  "limpeza-terreno": "Limpeza de terreno",
-  "remocao-pedras": "Remoção de pedras",
-  nivelamento: "Nivelamento do terreno",
-  "preparacao-construcao": "Preparação do terreno para construção",
-  demolicao: "Demolição",
-  outro: "Outro serviço",
-};
-
-type QuoteFields = {
-  clientType?: string;
-  company?: string;
-  name: string;
-  location: string;
-  createdAt?: Timestamp;
-  serviceCode: string;
-  phone: string;
-  email: string;
-  plotSize?: string;
-  details?: string;
-  status: string;
-};
-
-type Quote = QuoteFields & { id: string };
-
-// Os documentos não são validados na leitura: o tipo descreve o que o formulário grava, não é uma garantia.
 function toQuote(item: QueryDocumentSnapshot): Quote {
-  return { id: item.id, ...(item.data() as QuoteFields) };
+  return quoteSchema.parse({ ...item.data(), id: item.id });
 }
 
 function AdminDashboard() {

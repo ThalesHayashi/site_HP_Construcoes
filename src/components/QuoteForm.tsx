@@ -1,16 +1,8 @@
 import { type SubmitEvent, useState } from "react";
-import type { QuoteInput } from "../lib/firebase";
+import { serviceOptions } from "../lib/quoteConstants";
+import type { QuoteInput } from "../schemas/quote";
 import ArrowIcon from "./ArrowIcon";
 import "./QuoteForm.css";
-
-const serviceOptions = [
-  { value: "limpeza-terreno", label: "Limpeza de terreno" },
-  { value: "remocao-pedras", label: "Remoção de pedras" },
-  { value: "nivelamento", label: "Nivelamento do terreno" },
-  { value: "preparacao-construcao", label: "Preparação do terreno para construção" },
-  { value: "demolicao", label: "Demolição" },
-  { value: "outro", label: "Outro serviço" },
-];
 
 // Os campos do formulário são todos de texto; um nome errado ou em falta é erro de programação.
 function readText(data: FormData, name: string): string {
