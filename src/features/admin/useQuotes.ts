@@ -1,10 +1,11 @@
 import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { deleteExpiredQuotes, deleteQuote, listQuotes, updateQuoteStatus } from "../../lib/quotes";
+import { deleteQuote, listQuotes, updateQuoteStatus } from "../../lib/quotes";
 import type { Quote } from "../../schemas/quote";
 
 export const quoteKeys = {
   all: ["quotes"] as const,
   list: (uid: string) => [...quoteKeys.all, "list", uid] as const,
+  expired: (uid: string) => [...quoteKeys.all, "expired", uid] as const,
 };
 
 // Sem repetições nem atualizações automáticas. "always": sem rede, o pedido segue na mesma para o Firestore,
@@ -23,7 +24,7 @@ export const createAdminQueryClient = () =>
     },
   });
 
-// Só para quem já é administrador: montar este hook lê os pedidos e apaga os expirados.
+// Só para quem já é administrador: montar este hook lê os pedidos.
 export function useQuotes(uid: string, onError: (message: string) => void) {
   const queryClient = useQueryClient();
   const queryKey = quoteKeys.list(uid);
@@ -34,7 +35,6 @@ export function useQuotes(uid: string, onError: (message: string) => void) {
       const cache = queryClient.getQueryCache();
       const started = cache.find({ queryKey });
       try {
-        await deleteExpiredQuotes();
         return await listQuotes();
       } catch (error) {
         console.error("Could not load quote requests", error);
@@ -64,6 +64,8 @@ export function useQuotes(uid: string, onError: (message: string) => void) {
     mutationFn: deleteQuote,
     onSuccess: (_result, id) => {
       queryClient.setQueryData<Quote[]>(queryKey, (current) => current?.filter((item) => item.id !== id));
+      // O apagado podia estar entre os expirados.
+      queryClient.invalidateQueries({ queryKey: quoteKeys.expired(uid) });
     },
     onError: (error) => {
       console.error("Could not delete quote request", error);

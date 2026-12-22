@@ -118,3 +118,16 @@ for (const width of [1280, 390]) {
     await capture(page, `formulario-enviado-${width}.png`, { element: page.locator("#contato") });
   });
 }
+
+for (const width of [1280, 390]) {
+  test(`aparência do aviso de expirados com ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const expiresAt = new Date(Date.now() - 60_000);
+    await seedQuote({ expiresAt });
+    await seedQuote({ expiresAt });
+    await page.goto("/admin");
+    await openDashboard(page);
+    await expect(page.getByRole("button", { name: "Apagar expirados" })).toBeVisible();
+    await capture(page, `aviso-expirados-${width}.png`, { element: page.locator(".admin-expired") });
+  });
+}

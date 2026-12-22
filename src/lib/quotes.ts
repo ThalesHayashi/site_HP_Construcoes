@@ -11,6 +11,7 @@ import {
   Timestamp,
   updateDoc,
   where,
+  writeBatch,
 } from "firebase/firestore";
 import { type Quote, type QuoteInput, quoteSchema, quoteStatusSchema } from "../schemas/quote";
 import { db } from "./firebase";
@@ -43,7 +44,18 @@ export async function deleteQuote(id: string) {
   await deleteDoc(quoteRef(id));
 }
 
-export async function deleteExpiredQuotes() {
-  const expired = await getDocs(query(quotes(), where("expiresAt", "<=", Timestamp.now()), limit(500)));
-  await Promise.all(expired.docs.map((item) => deleteDoc(item.ref)));
+// Máximo de escritas num writeBatch.
+export const EXPIRED_LIMIT = 500;
+
+// A conta é feita pelo relógio deste computador: por isso nada é apagado sem confirmação.
+export async function findExpiredQuoteIds(): Promise<string[]> {
+  const expired = await getDocs(query(quotes(), where("expiresAt", "<=", Timestamp.now()), limit(EXPIRED_LIMIT)));
+  return expired.docs.map((item) => item.id);
+}
+
+// Tudo ou nada, e só os documentos indicados.
+export async function deleteQuotes(ids: string[]) {
+  const batch = writeBatch(db);
+  for (const id of ids) batch.delete(quoteRef(id));
+  await batch.commit();
 }

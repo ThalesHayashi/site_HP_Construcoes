@@ -69,7 +69,8 @@
 .admin-login-form button,
 .admin-header-actions button,
 .admin-quote-actions button,
-.admin-account-actions button {
+.admin-account-actions button,
+.admin-expired button {
   min-height: 42px;
   padding: 0 15px;
   border: 1px solid var(--accent);
@@ -81,7 +82,8 @@
   cursor: pointer;
 }
 
-.admin-login-form button:disabled {
+.admin-login-form button:disabled,
+.admin-dashboard button[aria-disabled="true"] {
   cursor: wait;
   opacity: 0.6;
 }
@@ -94,7 +96,8 @@
 }
 
 .admin-account-actions button:last-child,
-.admin-quote-actions button {
+.admin-quote-actions button,
+.admin-expired button {
   color: var(--ink);
   background: transparent;
 }
@@ -107,6 +110,18 @@
   background: var(--surface-note);
   font-size: 13px;
   line-height: 1.6;
+}
+
+.admin-expired {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.admin-expired p {
+  margin: 0;
 }
 
 .admin-dashboard-header {

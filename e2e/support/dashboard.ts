@@ -26,12 +26,9 @@ export async function reloadDashboard(page: Page): Promise<void> {
   await expect(loading(page)).toHaveCount(0);
 }
 
-/**
- * Entra como administrador e recarrega. Sem o reload, o fim do início de sessão apaga o indicador de carga com a
- * leitura ainda a decorrer (defeito conhecido), e não há como saber quando o painel está pronto.
- */
+/** Entra como administrador e só devolve com a lista lida: o indicador de carga está no ecrã desde o primeiro render. */
 export async function openDashboard(page: Page): Promise<void> {
   await signIn(page, await createAccount());
   await expect(page.getByRole("heading", { name: "Pedidos de orçamento" })).toBeVisible();
-  await reloadDashboard(page);
+  await expect(loading(page)).toHaveCount(0);
 }

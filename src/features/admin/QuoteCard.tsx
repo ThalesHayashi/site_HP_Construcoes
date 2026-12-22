@@ -14,10 +14,10 @@ function QuoteCard({ quote, onStatusChange, onRemove }: Props) {
   }
 
   return (
-    <article className="admin-quote-card">
+    <article className="admin-quote-card" id={`quote-${quote.id}`}>
       <div className="admin-quote-heading">
         <div>
-          <h2>{quote.name}</h2>
+          <h2 tabIndex={-1}>{quote.name}</h2>
           <p>
             {quote.clientType === "empresa" ? quote.company : "Particular"} · {quote.location}
           </p>

@@ -20,6 +20,21 @@ async function trackEmails() {
   return async () => (await readSentEmails()).slice(before);
 }
 
+const day = 24 * 60 * 60 * 1000;
+const purge = (page: Page) => page.getByRole("button", { name: "Apagar expirados" });
+const expiredNotice = (page: Page) => page.getByText("Há 2 pedidos com o prazo de conservação terminado.");
+const storedNames = async () => (await readQuotes()).map((quote) => String(quote.name)).sort();
+
+/** Dois expirados e um válido; o válido é o mais antigo, para ficar no fim da lista. */
+async function seedExpired() {
+  const expiresAt = new Date(Date.now() - day);
+  await seedQuote({ name: "Expirado A", expiresAt });
+  await seedQuote({ name: "Expirado B", expiresAt });
+  await seedQuote({ name: "Válido", createdAt: new Date(Date.now() - day) });
+}
+
+const all = ["Expirado A", "Expirado B", "Válido"];
+
 /** Utilizadores que o SDK guardou no navegador: é o que mantém a sessão. */
 const persistedUsers = (page: Page) =>
   page.evaluate(async () => {
@@ -192,6 +207,32 @@ service cloud.firestore {
     await expect(card(page, "Ana")).toBeVisible();
     expect(await readQuotes()).toHaveLength(1);
   });
+
+  test("falha ao apagar os expirados mostra o erro e mantém tudo", async ({ page }) => {
+    await seedExpired();
+    await openDashboard(page);
+    await expect(expiredNotice(page)).toBeVisible();
+    await setRules(readOnly);
+    page.once("dialog", (dialog) => dialog.accept());
+    await purge(page).click();
+    await expect(page.getByText("Não foi possível apagar os pedidos expirados.")).toBeVisible();
+    await expect(cards(page)).toHaveCount(3);
+    await expect(expiredNotice(page)).toBeVisible();
+    expect(await storedNames()).toEqual(all);
+  });
+
+  // A contagem pede até 500 documentos e a lista 101: esta regra só recusa a primeira.
+  test("falha ao contar os expirados avisa e não esconde a lista", async ({ page }) => {
+    await seedExpired();
+    await setRules(`rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents { match /{document=**} { allow list: if request.query.limit <= 101; } }
+}`);
+    await openDashboard(page);
+    await expect(page.getByText("Não foi possível verificar os prazos de conservação.")).toBeVisible();
+    await expect(cards(page)).toHaveCount(3);
+    await expect(purge(page)).toHaveCount(0);
+  });
 });
 
 test("apagar pede confirmação: recusada mantém, aceite remove da base de dados", async ({ page }) => {
@@ -225,13 +266,48 @@ test("apagar pede confirmação: recusada mantém, aceite remove da base de dado
   await expect.poll(readQuotes).toEqual([]);
 });
 
-// Comportamento atual, defeito conhecido: abrir o painel apaga os expirados sem avisar nem pedir confirmação.
-test("abrir o painel apaga da base de dados os pedidos expirados e mantém os válidos", async ({ page }) => {
-  await seedQuote({ name: "Expirado", expiresAt: new Date(Date.now() - 60_000) });
-  await seedQuote({ name: "Válido", expiresAt: new Date(Date.now() + 60 * 60 * 1000) });
+test("abrir o painel avisa dos expirados e não apaga nada", async ({ page }) => {
+  await seedExpired();
   await openDashboard(page);
+  await expect(expiredNotice(page)).toBeVisible();
+  await expect(purge(page)).toBeVisible();
+  await expect(cards(page)).toHaveCount(3);
+  expect(await storedNames()).toEqual(all);
+});
+
+test("recusar a confirmação não apaga os expirados", async ({ page }) => {
+  await seedExpired();
+  await openDashboard(page);
+
+  let question = "";
+  page.once("dialog", async (dialog) => {
+    await dialog.dismiss();
+    question = dialog.message();
+  });
+  await purge(page).click();
+  await expect
+    .poll(() => question)
+    .toBe("Apagar 2 pedidos com o prazo de conservação terminado? Esta ação não pode ser desfeita.");
+  // O Firestore envia as escritas por ordem: quando esta chegar, um apagar indevido já teria chegado.
+  await card(page, "Válido").getByRole("combobox", { name: "Estado" }).selectOption({ label: "Contactado" });
+  await expect.poll(async () => (await readQuotes()).some((quote) => quote.status === "contacted")).toBe(true);
+  expect(await storedNames()).toEqual(all);
+
+  await reloadDashboard(page);
+  await expect(cards(page)).toHaveCount(3);
+  await expect(expiredNotice(page)).toBeVisible();
+});
+
+test("confirmar apaga só os expirados e o aviso desaparece", async ({ page }) => {
+  await seedExpired();
+  await openDashboard(page);
+  page.once("dialog", (dialog) => dialog.accept());
+  await purge(page).click();
+
   await expect(cards(page).getByRole("heading")).toHaveText(["Válido"]);
-  expect((await readQuotes()).map((quote) => quote.name)).toEqual(["Válido"]);
+  await expect(purge(page)).toHaveCount(0);
+  await expect(expiredNotice(page)).toHaveCount(0);
+  await expect.poll(storedNames).toEqual(["Válido"]);
 });
 
 // Comportamento atual, defeito conhecido: só aparecem os 100 mais recentes, sem paginação nem aviso.
