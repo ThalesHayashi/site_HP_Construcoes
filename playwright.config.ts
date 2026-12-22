@@ -5,11 +5,14 @@ const url = "http://localhost:4174";
 
 export default defineConfig({
   testDir: "e2e",
+  // As capturas de referência são só de Windows e o CI roda em Linux: a comparação visual roda localmente.
+  testIgnore: process.env.CI ? "**/visual.spec.ts" : [],
   // O estado dos emuladores é partilhado e cada teste limpa-o: um de cada vez.
   workers: 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  reporter: process.env.CI ? "github" : "list",
+  // O relatório HTML é o que o CI publica quando um teste falha.
+  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL: url, trace: "on-first-retry" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
