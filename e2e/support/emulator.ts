@@ -97,20 +97,6 @@ export async function readQuotes(): Promise<Record<string, string | boolean | Da
 
 const identity = `${authUrl}/identitytoolkit.googleapis.com/v1`;
 
-export interface Account {
-  localId: string;
-  email: string;
-  emailVerified?: boolean;
-}
-
-export async function readAccounts(): Promise<Account[]> {
-  const body = (await request(`${identity}/projects/${projectId}/accounts:query`, {
-    method: "POST",
-    body: "{}",
-  })) as { userInfo?: Account[] };
-  return body.userInfo ?? [];
-}
-
 /** E-mails que o emulador "enviou" (VERIFY_EMAIL, PASSWORD_RESET). */
 export async function readSentEmails(): Promise<{ email: string; requestType: string }[]> {
   const body = (await request(`${authUrl}/emulator/v1/projects/${projectId}/oobCodes`)) as {

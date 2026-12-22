@@ -1,10 +1,4 @@
-import {
-  createUserWithEmailAndPassword,
-  onAuthStateChanged,
-  sendPasswordResetEmail,
-  signInWithEmailAndPassword,
-  signOut,
-} from "firebase/auth";
+import { onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import {
   collection,
   deleteDoc,
@@ -105,30 +99,6 @@ function AdminDashboard() {
     }
   }
 
-  async function handleCreateAccount() {
-    if (email.trim().toLowerCase() !== adminEmail) {
-      setMessage("Use o e-mail administrador configurado para este painel.");
-      return;
-    }
-    if (password.length < 8) {
-      setMessage("A palavra-passe deve ter pelo menos 8 caracteres.");
-      return;
-    }
-    setBusy(true);
-    setMessage("");
-    try {
-      const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
-      await sendEmailVerification(credential.user);
-      await signOut(auth);
-      setMessage("Conta criada. Confirme o endereço no e-mail recebido antes de aceder aos pedidos.");
-    } catch (error) {
-      console.error("Admin account setup failed", error);
-      setMessage(error.message || "Não foi possível criar a conta.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   async function handlePasswordReset() {
     if (!email.trim()) {
       setMessage("Indique primeiro o seu e-mail.");
@@ -204,9 +174,6 @@ function AdminDashboard() {
             </button>
           </form>
           <div className="admin-account-actions">
-            <button type="button" onClick={handleCreateAccount} disabled={busy}>
-              Criar conta de administrador
-            </button>
             <button type="button" onClick={handlePasswordReset}>
               Recuperar palavra-passe
             </button>

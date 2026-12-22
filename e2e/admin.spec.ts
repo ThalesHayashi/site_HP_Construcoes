@@ -1,15 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
 import { openDashboard, reloadDashboard, signIn } from "./support/dashboard";
-import {
-  createAccount,
-  readAccounts,
-  readQuotes,
-  readSentEmails,
-  seedQuote,
-  setRules,
-  verifyAccount,
-} from "./support/emulator";
+import { createAccount, readQuotes, readSentEmails, seedQuote, setRules, verifyAccount } from "./support/emulator";
 import { adminEmail } from "./support/env";
 import { expect, test } from "./support/fixtures";
 
@@ -65,35 +57,10 @@ test("uma conta que não é a do administrador é recusada e fica sem sessão", 
   await expect(cards(page)).toHaveCount(0);
 });
 
-// Comportamento atual, defeito conhecido: qualquer visitante pode criar a conta do administrador, se ainda não existir.
-test("criar a conta de administrador envia a confirmação e não dá acesso", async ({ page }) => {
-  const newEmails = await trackEmails();
-  await passwordBox(page).fill(randomUUID());
-  await page.getByRole("button", { name: "Criar conta de administrador" }).click();
-  await expect(page.getByRole("status")).toHaveText(
-    "Conta criada. Confirme o endereço no e-mail recebido antes de aceder aos pedidos.",
-  );
-  await expect(dashboard(page)).toHaveCount(0);
-  await expect.poll(() => persistedUsers(page)).toEqual([]);
-  const accounts = await readAccounts();
-  expect(accounts).toMatchObject([{ email: adminEmail }]);
-  expect(accounts[0]?.emailVerified ?? false).toBe(false);
-  expect(await newEmails()).toEqual([{ email: adminEmail, requestType: "VERIFY_EMAIL" }]);
-});
-
-test("não cria conta com outro e-mail", async ({ page }) => {
-  await emailBox(page).fill("outra@example.com");
-  await passwordBox(page).fill(randomUUID());
-  await page.getByRole("button", { name: "Criar conta de administrador" }).click();
-  await expect(page.getByRole("status")).toHaveText("Use o e-mail administrador configurado para este painel.");
-  expect(await readAccounts()).toEqual([]);
-});
-
-test("não cria conta com palavra-passe de menos de 8 caracteres", async ({ page }) => {
-  await passwordBox(page).fill(randomUUID().slice(0, 7));
-  await page.getByRole("button", { name: "Criar conta de administrador" }).click();
-  await expect(page.getByRole("status")).toHaveText("A palavra-passe deve ter pelo menos 8 caracteres.");
-  expect(await readAccounts()).toEqual([]);
+test("o ecrã de início de sessão não permite criar conta", async ({ page }) => {
+  await expect(page.getByRole("button", { name: "Iniciar sessão" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /criar conta/i })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /criar conta/i })).toHaveCount(0);
 });
 
 test("conta por verificar não vê pedidos e recebe novo e-mail de confirmação", async ({ page }) => {
