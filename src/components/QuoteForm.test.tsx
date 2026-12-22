@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { createQuote } from "../lib/quotes";
@@ -61,4 +61,59 @@ test("pede o nome da empresa só a clientes empresariais", async () => {
   await user.click(screen.getByRole("radio", { name: "Empresa" }));
 
   expect(screen.getByLabelText(/nome da empresa/i)).toBeRequired();
+});
+
+test("mostra os erros por campo, foca o primeiro e apaga-os quando corrigidos", async () => {
+  const user = userEvent.setup();
+  render(<QuoteForm />);
+
+  await user.click(screen.getByRole("button", { name: /enviar pedido/i }));
+
+  const name = screen.getByRole("textbox", { name: /nome completo/i });
+  await waitFor(() => expect(name).toHaveFocus());
+  expect(name).toHaveAccessibleDescription("Indique o seu nome.");
+  expect(name).toBeInvalid();
+  expect(createQuote).not.toHaveBeenCalled();
+
+  await user.type(name, "Ana");
+
+  await waitFor(() => expect(name).not.toHaveAttribute("aria-invalid"));
+  expect(screen.queryByText("Indique o seu nome.")).not.toBeInTheDocument();
+});
+
+test("o foco segue a ordem do ecrã mesmo no campo da empresa", async () => {
+  const user = userEvent.setup();
+  render(<QuoteForm />);
+  await user.click(screen.getByRole("radio", { name: "Empresa" }));
+  await user.type(screen.getByLabelText(/nome completo/i), "Ana");
+  await user.type(screen.getByLabelText(/telefone/i), "912345678");
+
+  await user.click(screen.getByRole("button", { name: /enviar pedido/i }));
+
+  await waitFor(() => expect(screen.getByLabelText(/nome da empresa/i)).toHaveFocus());
+});
+
+test("depois de enviar, o botão volta a ficar disponível", async () => {
+  render(<QuoteForm />);
+  const user = await fillRequiredFields();
+
+  await user.click(screen.getByRole("button", { name: /enviar pedido/i }));
+
+  await screen.findByText(/pedido enviado/i);
+  expect(screen.getByRole("button", { name: "Enviar pedido" })).toBeEnabled();
+});
+
+test("o nome de empresa preenchido não segue num pedido de particular", async () => {
+  render(<QuoteForm />);
+  const user = await fillRequiredFields();
+  await user.click(screen.getByRole("radio", { name: "Empresa" }));
+  await user.type(screen.getByLabelText(/nome da empresa/i), "Obras Lda");
+  await user.click(screen.getByRole("radio", { name: "Particular" }));
+
+  await user.click(screen.getByRole("button", { name: /enviar pedido/i }));
+
+  await screen.findByText(/pedido enviado/i);
+  expect(createQuote).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ clientType: "particular", company: "" }),
+  );
 });

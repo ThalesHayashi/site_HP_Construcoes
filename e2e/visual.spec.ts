@@ -142,3 +142,14 @@ for (const width of [1280, 390]) {
     await capture(page, `carregar-mais-${width}.png`, { element: page.locator(".admin-load-more") });
   });
 }
+
+for (const width of [1280, 390]) {
+  test(`aparência do formulário com erros com ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await page.getByRole("button", { name: /enviar pedido/i }).click();
+    await expect(page.getByText("Aceite a política de privacidade para enviar o pedido.")).toBeVisible();
+    await expect(page.getByRole("textbox", { name: /nome completo/i })).toBeFocused();
+    await capture(page, `formulario-erros-${width}.png`, { element: page.locator("#contato") });
+  });
+}

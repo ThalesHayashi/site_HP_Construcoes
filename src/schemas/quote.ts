@@ -6,7 +6,18 @@ import { serviceOptions, statusLabels } from "../lib/quoteConstants";
 
 // O size() das regras conta unidades UTF-16, como o .length (um emoji vale 2).
 // O .min() e o .max() do Zod contam caracteres Unicode, por isso não servem aqui.
-const text = (min: number, max: number) =>
+// Também é daqui que o formulário tira os números das mensagens de erro.
+export const quoteLimits = {
+  name: { min: 1, max: 120 },
+  company: { min: 0, max: 160 },
+  phone: { min: 7, max: 40 },
+  email: { min: 0, max: 254 },
+  location: { min: 1, max: 160 },
+  plotSize: { min: 0, max: 100 },
+  details: { min: 0, max: 2000 },
+};
+
+const text = ({ min, max }: { min: number; max: number }) =>
   z.string().refine((value) => value.length >= min && value.length <= max, `Deve ter entre ${min} e ${max} caracteres`);
 
 const serviceCode = new RegExp(`^(${serviceOptions.map(({ value }) => value).join("|")})$`);
@@ -16,14 +27,14 @@ const serviceCode = new RegExp(`^(${serviceOptions.map(({ value }) => value).joi
 export const quoteInputSchema = z
   .strictObject({
     clientType: z.enum(["particular", "empresa"]),
-    name: text(1, 120),
-    company: text(0, 160),
-    phone: text(7, 40),
-    email: text(0, 254).pipe(z.string().regex(/^[^@ ]+@[^@ ]+\.[^@ ]+$/)),
-    location: text(1, 160),
+    name: text(quoteLimits.name),
+    company: text(quoteLimits.company),
+    phone: text(quoteLimits.phone),
+    email: text(quoteLimits.email).pipe(z.string().regex(/^[^@ ]+@[^@ ]+\.[^@ ]+$/)),
+    location: text(quoteLimits.location),
     serviceCode: z.string().regex(serviceCode),
-    plotSize: text(0, 100),
-    details: text(0, 2000),
+    plotSize: text(quoteLimits.plotSize),
+    details: text(quoteLimits.details),
   })
   .refine((quote) => quote.clientType !== "empresa" || quote.company !== "", {
     path: ["company"],

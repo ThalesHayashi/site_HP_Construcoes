@@ -1,16 +1,58 @@
-import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useEffect, useRef, useState } from "react";
+import { type FieldErrors, type Resolver, useForm, useWatch } from "react-hook-form";
 import ArrowIcon from "./ArrowIcon";
+import FieldError, { errorProps } from "./FieldError";
 import QuoteClientType from "./QuoteClientType";
 import QuoteFields from "./QuoteFields";
 import { emptyQuoteForm, type QuoteFormValues, toQuoteInput } from "./quoteFormValues";
 import "./QuoteForm.css";
 
+const failure = "Não foi possível enviar o pedido. Verifique a ligação à internet e tente novamente.";
+
+// A ordem do ecrã, para focar o primeiro campo com erro.
+const fieldOrder = [
+  "name",
+  "phone",
+  "company",
+  "email",
+  "location",
+  "service",
+  "area",
+  "details",
+  "privacyNoticeAccepted",
+] as const;
+
+// A validação (e o Zod) só é descarregada quando alguém chega ao formulário.
+const loadResolver = () => import("./quoteResolver");
+
+const resolver: Resolver<QuoteFormValues> = async (values, context, options) => {
+  try {
+    const { quoteResolver } = await loadResolver();
+    return await quoteResolver(values, context, options);
+  } catch (error) {
+    console.error("Quote validation could not be loaded", error);
+    return { values: {}, errors: { root: { type: "load" } } };
+  }
+};
+
 function QuoteForm() {
   const [status, setStatus] = useState("");
-  const { register, control, handleSubmit, reset, formState } = useForm({ defaultValues: emptyQuoteForm });
+  const { register, control, handleSubmit, reset, setFocus, formState } = useForm({
+    defaultValues: emptyQuoteForm,
+    resolver,
+    shouldFocusError: false,
+  });
   const clientType = useWatch({ control, name: "clientType" });
-  const { isSubmitting } = formState;
+  const { isSubmitting, errors, submitCount } = formState;
+  const focusedSubmit = useRef(0);
+
+  // Só depois de o erro estar no ecrã: assim o leitor de ecrã lê-o ao chegar ao campo.
+  useEffect(() => {
+    if (submitCount === focusedSubmit.current) return;
+    focusedSubmit.current = submitCount;
+    const first = fieldOrder.find((field) => errors[field]);
+    if (first) setFocus(first);
+  }, [submitCount, errors, setFocus]);
 
   async function send(values: QuoteFormValues) {
     setStatus("");
@@ -21,8 +63,12 @@ function QuoteForm() {
       setStatus("Pedido enviado. A equipa da HP Construções irá entrar em contacto.");
     } catch (error) {
       console.error("Quote submission failed", error);
-      setStatus("Não foi possível enviar o pedido. Tente novamente mais tarde ou contacte-nos por telefone.");
+      setStatus(failure);
     }
+  }
+
+  function showInvalid(invalid: FieldErrors<QuoteFormValues>) {
+    setStatus(invalid.root ? failure : "");
   }
 
   return (
@@ -49,7 +95,16 @@ function QuoteForm() {
 
           <form
             className="quote-form"
-            onSubmit={handleSubmit(send)}
+            noValidate
+            onSubmit={(event) => {
+              // Limpar já: a mesma falha duas vezes seguidas tem de voltar a ser anunciada.
+              setStatus("");
+              handleSubmit(send, showInvalid)(event);
+            }}
+            onFocus={() => {
+              // Falhar aqui não tem consequência: o envio volta a tentar e mostra o erro.
+              loadResolver().catch(() => {});
+            }}
             onChange={() => {
               setStatus("");
             }}
@@ -60,7 +115,7 @@ function QuoteForm() {
             </p>
             <QuoteClientType register={register} selected={clientType} />
 
-            <QuoteFields register={register} isCompany={clientType === "empresa"} />
+            <QuoteFields register={register} errors={errors} isCompany={clientType === "empresa"} />
 
             <div className="form-submit-row">
               <p>O pedido é guardado de forma segura para podermos responder.</p>
@@ -69,7 +124,12 @@ function QuoteForm() {
               </button>
             </div>
             <label className="privacy-consent">
-              <input type="checkbox" {...register("privacyNoticeAccepted")} required />
+              <input
+                type="checkbox"
+                {...register("privacyNoticeAccepted")}
+                {...errorProps("privacyNoticeAccepted", errors.privacyNoticeAccepted)}
+                required
+              />
               <span>
                 Li a{" "}
                 <a href="/privacidade" target="_blank" rel="noreferrer">
@@ -78,6 +138,7 @@ function QuoteForm() {
                 e autorizo o tratamento destes dados para resposta ao pedido.
               </span>
             </label>
+            <FieldError name="privacyNoticeAccepted" error={errors.privacyNoticeAccepted} />
             {status && (
               <p className="form-status" role="status">
                 {status}
