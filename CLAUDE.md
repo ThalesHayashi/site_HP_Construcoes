@@ -21,7 +21,7 @@ npm run baseline    # mede build, bundle e consultas (docs/BASELINE.md)
 - React 19, Vite 6, npm. CSS puro por componente.
 - Firebase: Firestore, Authentication e Hosting. Não há servidor próprio.
 - Biome, Vitest + Testing Library + MSW, Playwright, Husky + lint-staged.
-- Instaladas e ainda sem uso no código: Zod, React Hook Form, TanStack Query. Use-as quando a necessidade aparecer, não antes.
+- Instaladas e ainda sem uso no código: React Hook Form, TanStack Query. Use-as quando a necessidade aparecer, não antes.
 - Decisão: não usar Tailwind, TanStack Router nem outro backend. Não migre sem perguntar.
 
 O código é TypeScript (`.ts`/`.tsx`) e o `npm run typecheck` verifica-o.
@@ -35,7 +35,8 @@ src/
   styles.css     tokens de cor e estilos globais
   components/    seções da landing, cada uma com o seu .css
   pages/         painel administrativo e política de privacidade
-  lib/           Firebase
+  lib/           acesso a pedidos, autenticação e Firebase
+  schemas/       schemas Zod
   test/          setup do Vitest e do MSW
 e2e/             testes Playwright e capturas de referência (Windows)
 tests/rules/     testes de firestore.rules
@@ -43,7 +44,7 @@ scripts/         emuladores e baseline
 firestore.rules  validação e autorização dos dados
 ```
 
-Schemas Zod vão em `src/schemas/` (a criar com o primeiro schema) e são a fonte de verdade dos tipos. `firestore.rules` não importa Zod: mantenha os dois iguais à mão.
+Schemas Zod ficam em `src/schemas/` e são a fonte de verdade dos tipos. `firestore.rules` não importa Zod: mantenha os dois iguais à mão; `npm run test:rules` acusa divergências.
 
 ## Regras inegociáveis
 

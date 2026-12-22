@@ -45,6 +45,7 @@ firebase deploy --only auth
 - O formulário cria pedidos na coleção `quoteRequests`.
 - As regras em `firestore.rules` permitem a criação de pedidos validados e reservam leitura, atualização e exclusão para o administrador verificado.
 - `VITE_ADMIN_EMAIL` e o e-mail autorizado em `firestore.rules` devem corresponder.
+- A conta de administrador é criada na consola do Firebase (Authentication, Users). No primeiro início de sessão o painel envia o e-mail de confirmação. Mantenha o registo público desativado.
 - O painel está em `/admin`; a política de privacidade está em `/privacidade`.
 - A configuração atual usa Authentication e Firestore, sem Cloud Functions. A limpeza de pedidos expirados ocorre quando o painel administrativo é aberto; notificações automáticas por e-mail não estão configuradas.
 
