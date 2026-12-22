@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { adminEmail, authEmulator, firestoreEmulator, projectId } from "./env";
 
 // Acesso direto aos emuladores por REST. "Bearer owner" contorna as regras, só no emulador.
@@ -76,6 +77,14 @@ export async function seedQuote(overrides: Partial<Quote> = {}): Promise<string>
   return id;
 }
 
+/** Troca as regras no emulador; sem argumento, repõe firestore.rules. */
+export async function setRules(content = readFileSync("firestore.rules", "utf8")): Promise<void> {
+  await request(`${firestoreUrl}/emulator/v1/projects/${projectId}:securityRules`, {
+    method: "PUT",
+    body: JSON.stringify({ rules: { files: [{ name: "firestore.rules", content }] } }),
+  });
+}
+
 /** Todos os pedidos guardados. Devolve campos crus (sem assumir o formato) para o teste os conferir. */
 export async function readQuotes(): Promise<Record<string, string | boolean | Date>[]> {
   const body = (await request(`${firestoreUrl}/v1/${database}/quoteRequests?pageSize=300`)) as {
@@ -86,20 +95,45 @@ export async function readQuotes(): Promise<Record<string, string | boolean | Da
   );
 }
 
-/** Cria a conta de administrador no emulador e devolve as credenciais, geradas em cada execução. */
-export async function createAdmin({ verified = true } = {}): Promise<{ email: string; password: string }> {
-  const credentials = { email: adminEmail, password: randomUUID() };
-  const api = `${authUrl}/identitytoolkit.googleapis.com/v1`;
-  const { localId } = (await request(`${api}/accounts:signUp?key=test-api-key`, {
+const identity = `${authUrl}/identitytoolkit.googleapis.com/v1`;
+
+export interface Account {
+  localId: string;
+  email: string;
+  emailVerified?: boolean;
+}
+
+export async function readAccounts(): Promise<Account[]> {
+  const body = (await request(`${identity}/projects/${projectId}/accounts:query`, {
+    method: "POST",
+    body: "{}",
+  })) as { userInfo?: Account[] };
+  return body.userInfo ?? [];
+}
+
+/** E-mails que o emulador "enviou" (VERIFY_EMAIL, PASSWORD_RESET). */
+export async function readSentEmails(): Promise<{ email: string; requestType: string }[]> {
+  const body = (await request(`${authUrl}/emulator/v1/projects/${projectId}/oobCodes`)) as {
+    oobCodes?: { email: string; requestType: string }[];
+  };
+  return (body.oobCodes ?? []).map(({ email, requestType }) => ({ email, requestType }));
+}
+
+export async function verifyAccount(localId: string): Promise<void> {
+  await request(`${identity}/projects/${projectId}/accounts:update`, {
+    method: "POST",
+    body: JSON.stringify({ localId, emailVerified: true }),
+  });
+}
+
+/** Cria uma conta no emulador e devolve as credenciais, com palavra-passe gerada em cada execução. */
+export async function createAccount({ email = adminEmail, verified = true } = {}) {
+  const password = randomUUID();
+  const { localId } = (await request(`${identity}/accounts:signUp?key=test-api-key`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(credentials),
+    body: JSON.stringify({ email, password }),
   })) as { localId: string };
-  if (verified) {
-    await request(`${api}/projects/${projectId}/accounts:update`, {
-      method: "POST",
-      body: JSON.stringify({ localId, emailVerified: true }),
-    });
-  }
-  return credentials;
+  if (verified) await verifyAccount(localId);
+  return { email, password, localId };
 }
