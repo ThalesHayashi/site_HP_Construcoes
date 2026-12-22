@@ -11,12 +11,13 @@
     "test:watch": "vitest",
     "test:rules": "node scripts/with-emulators.mjs vitest run --config vitest.rules.config.ts",
     "test:e2e": "node scripts/with-emulators.mjs playwright test",
+    "test:hosting": "firebase emulators:exec --project demo-hp-construcoes --only hosting \"vitest run --config vitest.hosting.config.ts\"",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write .",
     "typecheck": "tsc",
     "prepare": "husky",
     "baseline": "node scripts/with-emulators.mjs node scripts/baseline.mjs",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run test:rules && npm run test:e2e"
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run test:hosting && npm run test:rules && npm run test:e2e"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.24",

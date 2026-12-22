@@ -11,7 +11,7 @@
     "trailingSlash": false,
     "rewrites": [
       {
-        "source": "**",
+        "source": "!/@(assets)/**",
         "destination": "/index.html"
       }
     ],
@@ -30,6 +30,19 @@
           {
             "key": "X-Frame-Options",
             "value": "DENY"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(ico|png|jpg|jpeg|gif|svg|webp|txt)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public,max-age=3600"
           }
         ]
       },
@@ -45,6 +58,7 @@
     ]
   },
   "emulators": {
+    "hosting": { "host": "127.0.0.1", "port": 5055 },
     "auth": { "host": "127.0.0.1", "port": 9099 },
     "firestore": { "host": "127.0.0.1", "port": 8080 },
     "ui": { "enabled": false },

@@ -9,6 +9,7 @@ npm run dev         # servidor local
 npm run build       # build para dist/
 npm test            # Vitest, uma execução (npm run test:watch para observar)
 npm run test:rules  # firestore.rules, no emulador (precisa de Java)
+npm run test:hosting # cache e 404 do Hosting, no emulador; exige build antes
 npm run test:e2e    # Playwright, no emulador; aceita filtro: npm run test:e2e -- quote
 npm run lint        # Biome (npm run lint:fix corrige)
 npm run typecheck   # tsc
@@ -39,7 +40,7 @@ src/
   schemas/       schemas Zod
   test/          setup do Vitest e do MSW
 e2e/             testes Playwright e capturas de referência (Windows)
-tests/rules/     testes de firestore.rules
+tests/           testes de firestore.rules e do Hosting
 scripts/         emuladores e baseline
 firestore.rules  validação e autorização dos dados
 ```
