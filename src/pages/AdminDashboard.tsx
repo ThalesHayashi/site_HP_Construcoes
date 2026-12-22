@@ -1,12 +1,6 @@
-import {
-  onAuthStateChanged,
-  sendPasswordResetEmail,
-  signInWithEmailAndPassword,
-  signOut,
-  type User,
-} from "firebase/auth";
 import { type SubmitEvent, useEffect, useState } from "react";
-import { adminEmail, auth, sendEmailVerification } from "../lib/firebase";
+import { isAdmin, logOut, observeSession, recoverPassword, sendVerification, signIn, type User } from "../lib/auth";
+import { adminEmail } from "../lib/firebase";
 import { serviceLabels, statusLabels } from "../lib/quoteConstants";
 import { deleteExpiredQuotes, deleteQuote, listQuotes, updateQuoteStatus } from "../lib/quotes";
 import type { Quote } from "../schemas/quote";
@@ -20,10 +14,10 @@ function AdminDashboard() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => onAuthStateChanged(auth, setUser), []);
+  useEffect(() => observeSession(setUser), []);
 
   useEffect(() => {
-    if (!user?.emailVerified || user.email?.toLowerCase() !== adminEmail) {
+    if (!user?.emailVerified || !isAdmin(user)) {
       setQuotes([]);
       return;
     }
@@ -58,14 +52,14 @@ function AdminDashboard() {
     setBusy(true);
     setMessage("");
     try {
-      const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
-      await credential.user.reload();
-      if (credential.user.email?.toLowerCase() !== adminEmail) {
-        await signOut(auth);
+      const account = await signIn(email.trim(), password);
+      await account.reload();
+      if (!isAdmin(account)) {
+        await logOut();
         throw new Error("Esta conta não está autorizada para o painel.");
       }
-      if (!credential.user.emailVerified) {
-        await sendEmailVerification(credential.user);
+      if (!account.emailVerified) {
+        await sendVerification(account);
         setMessage("Enviámos um novo link de confirmação. Verifique a caixa de entrada e confirme o e-mail.");
       }
       setPassword("");
@@ -83,7 +77,7 @@ function AdminDashboard() {
       return;
     }
     try {
-      await sendPasswordResetEmail(auth, email.trim());
+      await recoverPassword(email.trim());
       setMessage("Se a conta existir, receberá um link para redefinir a palavra-passe.");
     } catch (error) {
       console.error("Password reset failed", error);
@@ -112,7 +106,7 @@ function AdminDashboard() {
     }
   }
 
-  if (!user?.emailVerified || user.email?.toLowerCase() !== adminEmail) {
+  if (!user?.emailVerified || !isAdmin(user)) {
     return (
       <main className="admin-page">
         <div className="admin-card">
@@ -174,7 +168,7 @@ function AdminDashboard() {
           </div>
           <div className="admin-header-actions">
             <a href="/">Voltar ao site</a>
-            <button type="button" onClick={() => signOut(auth)}>
+            <button type="button" onClick={() => logOut()}>
               Terminar sessão
             </button>
           </div>
