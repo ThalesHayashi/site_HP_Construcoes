@@ -1,0 +1,62 @@
+.admin-error {
+  min-height: 100vh;
+  padding: 48px 24px;
+  color: var(--ink);
+  background: var(--surface-alt);
+}
+
+.admin-error-card {
+  max-width: 470px;
+  margin: 0 auto;
+  padding: 34px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.admin-error-card h1 {
+  font-size: clamp(32px, 5vw, 48px);
+}
+
+.admin-error-card p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.admin-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.admin-error-actions button {
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1px solid var(--accent);
+  border-radius: 0;
+  color: var(--on-dark);
+  background: var(--accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-error-actions a {
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 620px) {
+  .admin-error {
+    padding: 24px 14px;
+  }
+
+  .admin-error-card {
+    padding: 21px;
+  }
+}
