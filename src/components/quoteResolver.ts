@@ -1,5 +1,5 @@
 import type { Resolver } from "react-hook-form";
-import { z } from "zod";
+import * as z from "zod/mini";
 import { quoteInputSchema, quoteLimits } from "../schemas/quote";
 import { type QuoteFormValues, toQuoteInput } from "./quoteFormValues";
 

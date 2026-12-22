@@ -13,7 +13,7 @@ function Header() {
     <header className="site-header">
       <div className="container header-inner">
         <a className="brand" href="#inicio" aria-label="HP Construções, início">
-          <img src="/hp-logo.png" alt="HP Construções" />
+          <img src="/hp-logo.webp" alt="HP Construções" width={256} height={256} />
         </a>
         <button
           className="menu-toggle"

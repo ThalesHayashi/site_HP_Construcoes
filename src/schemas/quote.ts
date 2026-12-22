@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod/mini";
 import { serviceOptions, statusLabels } from "../lib/quoteConstants";
 
 // firestore.rules não importa Zod: os limites abaixo repetem os de validQuote() à mão.
@@ -18,7 +18,11 @@ export const quoteLimits = {
 };
 
 const text = ({ min, max }: { min: number; max: number }) =>
-  z.string().refine((value) => value.length >= min && value.length <= max, `Deve ter entre ${min} e ${max} caracteres`);
+  z
+    .string()
+    .check(
+      z.refine((value) => value.length >= min && value.length <= max, `Deve ter entre ${min} e ${max} caracteres`),
+    );
 
 const serviceCode = new RegExp(`^(${serviceOptions.map(({ value }) => value).join("|")})$`);
 
@@ -30,21 +34,23 @@ export const quoteInputSchema = z
     name: text(quoteLimits.name),
     company: text(quoteLimits.company),
     phone: text(quoteLimits.phone),
-    email: text(quoteLimits.email).pipe(z.string().regex(/^[^@ ]+@[^@ ]+\.[^@ ]+$/)),
+    email: z.pipe(text(quoteLimits.email), z.string().check(z.regex(/^[^@ ]+@[^@ ]+\.[^@ ]+$/))),
     location: text(quoteLimits.location),
-    serviceCode: z.string().regex(serviceCode),
+    serviceCode: z.string().check(z.regex(serviceCode)),
     plotSize: text(quoteLimits.plotSize),
     details: text(quoteLimits.details),
   })
-  .refine((quote) => quote.clientType !== "empresa" || quote.company !== "", {
-    path: ["company"],
-    message: "Indique o nome da empresa",
-  });
+  .check(
+    z.refine((quote) => quote.clientType !== "empresa" || quote.company !== "", {
+      path: ["company"],
+      message: "Indique o nome da empresa",
+    }),
+  );
 
 export const quoteStatusSchema = z.enum(Object.keys(statusLabels) as (keyof typeof statusLabels)[]);
 
 // Leitura tolerante: um documento antigo ou incompleto continua a aparecer no painel em vez de ser rejeitado.
-const storedText = z.union([z.string(), z.number().transform(String)]).catch("");
+const storedText = z.catch(z.union([z.string(), z.pipe(z.number(), z.transform(String))]), "");
 
 export const quoteSchema = z.object({
   id: z.string(),
@@ -59,12 +65,15 @@ export const quoteSchema = z.object({
   details: storedText,
   status: storedText,
   // Timestamp do Firestore, reconhecido pela forma para o schema não depender do SDK.
-  createdAt: z
-    .custom<{ toDate: () => Date }>(
-      (value) => typeof value === "object" && value !== null && "toDate" in value && typeof value.toDate === "function",
-    )
-    .optional()
-    .catch(undefined),
+  createdAt: z.catch(
+    z.optional(
+      z.custom<{ toDate: () => Date }>(
+        (value) =>
+          typeof value === "object" && value !== null && "toDate" in value && typeof value.toDate === "function",
+      ),
+    ),
+    undefined,
+  ),
 });
 
 export type QuoteInput = z.infer<typeof quoteInputSchema>;
