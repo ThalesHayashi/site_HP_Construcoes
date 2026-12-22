@@ -1,4 +1,4 @@
-import ArrowIcon from "./ArrowIcon.jsx";
+import ArrowIcon from "./ArrowIcon";
 import "./Hero.css";
 
 function Hero() {
@@ -29,7 +29,7 @@ function Hero() {
             </a>
           </div>
         </div>
-        <a className="hero-stamp" href="#contato" aria-label="Pedir orçamento">
+        <a className="hero-stamp" href="#contato" aria-label="Comece aqui 01 pedido de orçamento">
           <span>COMECE AQUI</span>
           <strong>01</strong>
           <span>PEDIDO</span>

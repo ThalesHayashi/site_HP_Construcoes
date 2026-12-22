@@ -1,6 +1,6 @@
 ---
 name: backend-api
-description: Use proativamente quando a tarefa envolver dados ou servidor - firestore.rules, coleções e formato dos documentos, índices, Firebase Authentication, src/lib/firebase.js, Cloud Functions, jobs ou integrações externas.
+description: Use proativamente quando a tarefa envolver dados ou servidor - firestore.rules, coleções e formato dos documentos, índices, Firebase Authentication, src/lib/firebase.ts, Cloud Functions, jobs ou integrações externas.
 model: sonnet
 ---
 

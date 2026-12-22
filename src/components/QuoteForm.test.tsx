@@ -1,13 +1,13 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
-import { submitQuote } from "../lib/firebase.js";
-import QuoteForm from "./QuoteForm.jsx";
+import { createQuote } from "../lib/quotes";
+import QuoteForm from "./QuoteForm";
 
-vi.mock("../lib/firebase.js", () => ({ submitQuote: vi.fn() }));
+vi.mock("../lib/quotes", () => ({ createQuote: vi.fn() }));
 
 beforeEach(() => {
-  vi.mocked(submitQuote).mockReset();
+  vi.mocked(createQuote).mockReset();
 });
 
 async function fillRequiredFields() {
@@ -28,7 +28,7 @@ test("envia o pedido e confirma ao utilizador", async () => {
   await user.click(screen.getByRole("button", { name: /enviar pedido/i }));
 
   expect(await screen.findByText(/pedido enviado/i)).toBeInTheDocument();
-  expect(submitQuote).toHaveBeenCalledExactlyOnceWith({
+  expect(createQuote).toHaveBeenCalledExactlyOnceWith({
     clientType: "particular",
     name: "Ana Silva",
     company: "",
@@ -43,7 +43,7 @@ test("envia o pedido e confirma ao utilizador", async () => {
 
 test("avisa quando o envio falha e mantém os dados preenchidos", async () => {
   vi.spyOn(console, "error").mockImplementationOnce(() => {});
-  vi.mocked(submitQuote).mockRejectedValue(new Error("offline"));
+  vi.mocked(createQuote).mockRejectedValue(new Error("offline"));
   render(<QuoteForm />);
   const user = await fillRequiredFields();
 
@@ -61,4 +61,70 @@ test("pede o nome da empresa só a clientes empresariais", async () => {
   await user.click(screen.getByRole("radio", { name: "Empresa" }));
 
   expect(screen.getByLabelText(/nome da empresa/i)).toBeRequired();
+});
+
+test("mostra os erros por campo, foca o primeiro e apaga-os quando corrigidos", async () => {
+  const user = userEvent.setup();
+  render(<QuoteForm />);
+
+  await user.click(screen.getByRole("button", { name: /enviar pedido/i }));
+
+  const name = screen.getByRole("textbox", { name: /nome completo/i });
+  await waitFor(() => expect(name).toHaveFocus());
+  expect(name).toHaveAccessibleDescription("Indique o seu nome.");
+  expect(name).toBeInvalid();
+  expect(createQuote).not.toHaveBeenCalled();
+
+  await user.type(name, "Ana");
+
+  await waitFor(() => expect(name).not.toHaveAttribute("aria-invalid"));
+  expect(screen.queryByText("Indique o seu nome.")).not.toBeInTheDocument();
+});
+
+test("o foco segue a ordem do ecrã mesmo no campo da empresa", async () => {
+  const user = userEvent.setup();
+  render(<QuoteForm />);
+  await user.click(screen.getByRole("radio", { name: "Empresa" }));
+  await user.type(screen.getByLabelText(/nome completo/i), "Ana");
+  await user.type(screen.getByLabelText(/telefone/i), "912345678");
+
+  await user.click(screen.getByRole("button", { name: /enviar pedido/i }));
+
+  await waitFor(() => expect(screen.getByLabelText(/nome da empresa/i)).toHaveFocus());
+});
+
+test("depois de enviar, o botão volta a ficar disponível", async () => {
+  render(<QuoteForm />);
+  const user = await fillRequiredFields();
+
+  await user.click(screen.getByRole("button", { name: /enviar pedido/i }));
+
+  await screen.findByText(/pedido enviado/i);
+  expect(screen.getByRole("button", { name: "Enviar pedido" })).toBeEnabled();
+});
+
+test("o nome de empresa preenchido não segue num pedido de particular", async () => {
+  render(<QuoteForm />);
+  const user = await fillRequiredFields();
+  await user.click(screen.getByRole("radio", { name: "Empresa" }));
+  await user.type(screen.getByLabelText(/nome da empresa/i), "Obras Lda");
+  await user.click(screen.getByRole("radio", { name: "Particular" }));
+
+  await user.click(screen.getByRole("button", { name: /enviar pedido/i }));
+
+  await screen.findByText(/pedido enviado/i);
+  expect(createQuote).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ clientType: "particular", company: "" }),
+  );
+});
+
+test("a região que anuncia o resultado existe antes da mensagem", async () => {
+  const { container } = render(<QuoteForm />);
+  const region = container.querySelector('[aria-live="polite"]');
+  expect(region).toBeEmptyDOMElement();
+
+  const user = await fillRequiredFields();
+  await user.click(screen.getByRole("button", { name: /enviar pedido/i }));
+
+  expect(await screen.findByRole("status")).toBe(region?.firstElementChild);
 });

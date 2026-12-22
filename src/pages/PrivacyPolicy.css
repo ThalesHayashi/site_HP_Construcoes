@@ -35,7 +35,7 @@
 }
 
 .privacy-content p {
-  color: #4f4b43;
+  color: var(--body-text);
   font-size: 14px;
   line-height: 1.8;
 }

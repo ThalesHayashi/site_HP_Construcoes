@@ -1,6 +1,6 @@
 .quote-section {
   padding: 94px 0 104px;
-  background: #e9e5db;
+  background: var(--surface-alt);
 }
 
 .quote-heading {
@@ -32,7 +32,7 @@
   padding: 33px 40px 38px;
   border: 1px solid var(--rule);
   background: var(--paper);
-  box-shadow: 10px 12px 0 rgb(35 32 26 / 8%);
+  box-shadow: 10px 12px 0 rgb(var(--shadow-rgb) / 8%);
 }
 
 .quote-panel-heading {
@@ -59,9 +59,9 @@
 .form-connection-note {
   margin: 0 0 25px;
   padding: 13px 15px;
-  border-left: 3px solid #9c7b38;
-  color: #5f5a50;
-  background: #eeece4;
+  border-left: 3px solid var(--note-marker);
+  color: var(--note-text);
+  background: var(--surface-note);
   font-size: 11px;
   line-height: 1.65;
 }
@@ -91,7 +91,7 @@
   align-items: center;
   gap: 9px;
   padding: 0 15px;
-  border: 1px solid #817c72;
+  border: 1px solid var(--field-border);
   border-radius: 24px;
   color: var(--muted);
   font-size: 12px;
@@ -105,7 +105,7 @@
 .client-type-option.selected {
   border-color: var(--accent);
   color: var(--ink);
-  background: #eeece4;
+  background: var(--surface-note);
 }
 
 .client-type-option input {
@@ -114,7 +114,7 @@
 }
 
 .required-mark {
-  color: #a64b37;
+  color: var(--required);
 }
 
 .form-grid {
@@ -138,11 +138,11 @@
   width: 100%;
   min-height: 51px;
   padding: 13px 15px;
-  border: 1px solid #817c72;
+  border: 1px solid var(--field-border);
   border-radius: 5px;
   outline: none;
   color: var(--ink);
-  background: #fff;
+  background: var(--surface-raised);
   font: inherit;
   font-size: 13px;
   font-weight: 400;
@@ -160,7 +160,16 @@
 .form-field select:focus,
 .form-field textarea:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgb(201 161 77 / 16%);
+  box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 16%);
+}
+
+/* Nas cores forçadas a sombra e a cor da borda do foco desaparecem: sem isto não sobrava sinal nenhum. */
+@media (forced-colors: active) {
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus {
+    outline: 2px solid Highlight;
+  }
 }
 
 .form-field select {
@@ -174,6 +183,31 @@
 
 .form-field-wide {
   grid-column: 1 / -1;
+}
+
+/* Sem erro, o grupo não altera o aspeto do campo. */
+.form-field-group {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+.form-field [aria-invalid="true"],
+.form-field [aria-invalid="true"]:focus {
+  border-color: var(--required);
+}
+
+.field-error {
+  margin: 0;
+  color: var(--required);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.privacy-consent + .field-error {
+  margin-top: 6px;
 }
 
 .form-submit-row {
@@ -231,9 +265,9 @@
 .form-status {
   margin: 18px 0 0;
   padding: 12px 15px;
-  border-left: 3px solid #9c7b38;
+  border-left: 3px solid var(--note-marker);
   color: var(--ink);
-  background: #eeece4;
+  background: var(--surface-note);
   font-size: 12px;
   line-height: 1.6;
 }

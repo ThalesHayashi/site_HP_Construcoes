@@ -1,6 +1,6 @@
 .site-footer {
-  color: white;
-  background: #080807;
+  color: var(--on-dark);
+  background: var(--dark);
 }
 
 .footer-inner {
@@ -20,7 +20,7 @@
 
 .footer-inner span,
 .back-top {
-  color: rgb(255 255 255 / 55%);
+  color: rgb(var(--on-dark-rgb) / 55%);
   font-size: 11px;
 }
 
@@ -31,7 +31,7 @@
 }
 
 .back-top:hover {
-  color: white;
+  color: var(--on-dark);
 }
 
 @media (max-width: 620px) {
