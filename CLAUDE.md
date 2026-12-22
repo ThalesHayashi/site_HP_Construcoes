@@ -24,7 +24,7 @@ npm run baseline    # mede build, bundle e consultas (docs/BASELINE.md)
 - Instaladas e ainda sem uso no código: Zod, React Hook Form, TanStack Query. Use-as quando a necessidade aparecer, não antes.
 - Decisão: não usar Tailwind, TanStack Router nem outro backend. Não migre sem perguntar.
 
-O código original é `.jsx`; arquivo novo é `.ts`/`.tsx`. O typecheck não verifica os `.jsx`.
+O código é TypeScript (`.ts`/`.tsx`) e o `npm run typecheck` verifica-o.
 
 ## Estrutura
 

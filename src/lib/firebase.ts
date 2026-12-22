@@ -15,7 +15,19 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const adminEmail = import.meta.env.VITE_ADMIN_EMAIL?.trim().toLowerCase();
 
-export async function submitQuote(quote) {
+export interface QuoteInput {
+  clientType: "particular" | "empresa";
+  name: string;
+  company: string;
+  phone: string;
+  email: string;
+  location: string;
+  serviceCode: string;
+  plotSize: string;
+  details: string;
+}
+
+export async function submitQuote(quote: QuoteInput) {
   return addDoc(collection(db, "quoteRequests"), {
     ...quote,
     privacyNoticeVersion: "2026-12-21",

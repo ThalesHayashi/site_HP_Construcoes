@@ -1,10 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
-import { submitQuote } from "../lib/firebase.js";
-import QuoteForm from "./QuoteForm.jsx";
+import { submitQuote } from "../lib/firebase";
+import QuoteForm from "./QuoteForm";
 
-vi.mock("../lib/firebase.js", () => ({ submitQuote: vi.fn() }));
+vi.mock("../lib/firebase", () => ({ submitQuote: vi.fn() }));
 
 beforeEach(() => {
   vi.mocked(submitQuote).mockReset();

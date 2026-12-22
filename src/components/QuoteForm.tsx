@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { type SubmitEvent, useState } from "react";
+import type { QuoteInput } from "../lib/firebase";
 import ArrowIcon from "./ArrowIcon";
 import "./QuoteForm.css";
 
@@ -11,29 +12,36 @@ const serviceOptions = [
   { value: "outro", label: "Outro serviço" },
 ];
 
+// Os campos do formulário são todos de texto; um nome errado ou em falta é erro de programação.
+function readText(data: FormData, name: string): string {
+  const value = data.get(name);
+  if (typeof value !== "string") throw new Error(`Campo de texto em falta no formulário: ${name}`);
+  return value;
+}
+
 function QuoteForm() {
-  const [clientType, setClientType] = useState("particular");
+  const [clientType, setClientType] = useState<QuoteInput["clientType"]>("particular");
   const [status, setStatus] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function handleSubmit(event) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
     setIsSubmitting(true);
     setStatus("");
     try {
-      const { submitQuote } = await import("../lib/firebase.js");
+      const { submitQuote } = await import("../lib/firebase");
       await submitQuote({
         clientType,
-        name: data.get("name").trim(),
-        company: clientType === "empresa" ? data.get("company").trim() : "",
-        phone: data.get("phone").trim(),
-        email: data.get("email").trim(),
-        location: data.get("location").trim(),
-        serviceCode: data.get("service"),
-        plotSize: data.get("area").trim(),
-        details: data.get("details").trim(),
+        name: readText(data, "name").trim(),
+        company: clientType === "empresa" ? readText(data, "company").trim() : "",
+        phone: readText(data, "phone").trim(),
+        email: readText(data, "email").trim(),
+        location: readText(data, "location").trim(),
+        serviceCode: readText(data, "service"),
+        plotSize: readText(data, "area").trim(),
+        details: readText(data, "details").trim(),
       });
       form.reset();
       setClientType("particular");
@@ -176,7 +184,7 @@ function QuoteForm() {
                 <span>Mais detalhes sobre o serviço</span>
                 <textarea
                   name="details"
-                  rows="4"
+                  rows={4}
                   placeholder="Descreva o estado do terreno e o que pretende realizar nele."
                 />
               </label>

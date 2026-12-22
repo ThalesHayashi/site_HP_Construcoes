@@ -18,7 +18,7 @@ Você escreve e conserta os testes deste projeto (Vitest + Testing Library, Play
 ## Rede
 
 - Rede sempre via MSW, com handlers em `src/test/handlers.ts`. Requisição sem handler falha o teste, de propósito.
-- Exceção: o SDK do Firestore usa um canal de streaming que o MSW não simula bem. Nesses casos, faça `vi.mock` do módulo `src/lib/firebase.js`, nunca de `firebase/*`.
+- Exceção: o SDK do Firestore usa um canal de streaming que o MSW não simula bem. Nesses casos, faça `vi.mock` do módulo `src/lib/firebase.ts`, nunca de `firebase/*`.
 - Para testar `firestore.rules`, use o Firebase Emulator. Nenhum teste toca o projeto real.
 
 ## Onde fica

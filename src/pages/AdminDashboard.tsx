@@ -1,4 +1,10 @@
-import { onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import {
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signOut,
+  type User,
+} from "firebase/auth";
 import {
   collection,
   deleteDoc,
@@ -6,14 +12,15 @@ import {
   getDocs,
   limit,
   orderBy,
+  type QueryDocumentSnapshot,
   query,
   serverTimestamp,
   Timestamp,
   updateDoc,
   where,
 } from "firebase/firestore";
-import { useEffect, useState } from "react";
-import { adminEmail, auth, db, sendEmailVerification } from "../lib/firebase.js";
+import { type SubmitEvent, useEffect, useState } from "react";
+import { adminEmail, auth, db, sendEmailVerification } from "../lib/firebase";
 import "./AdminDashboard.css";
 
 const statusLabels = {
@@ -22,7 +29,7 @@ const statusLabels = {
   closed: "Concluído",
 };
 
-const serviceLabels = {
+const serviceLabels: Record<string, string> = {
   "limpeza-terreno": "Limpeza de terreno",
   "remocao-pedras": "Remoção de pedras",
   nivelamento: "Nivelamento do terreno",
@@ -31,9 +38,30 @@ const serviceLabels = {
   outro: "Outro serviço",
 };
 
+type QuoteFields = {
+  clientType?: string;
+  company?: string;
+  name: string;
+  location: string;
+  createdAt?: Timestamp;
+  serviceCode: string;
+  phone: string;
+  email: string;
+  plotSize?: string;
+  details?: string;
+  status: string;
+};
+
+type Quote = QuoteFields & { id: string };
+
+// Os documentos não são validados na leitura: o tipo descreve o que o formulário grava, não é uma garantia.
+function toQuote(item: QueryDocumentSnapshot): Quote {
+  return { id: item.id, ...(item.data() as QuoteFields) };
+}
+
 function AdminDashboard() {
-  const [user, setUser] = useState(null);
-  const [quotes, setQuotes] = useState([]);
+  const [user, setUser] = useState<User | null>(null);
+  const [quotes, setQuotes] = useState<Quote[]>([]);
   const [email, setEmail] = useState(adminEmail || "");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -59,7 +87,7 @@ function AdminDashboard() {
 
     loadQuotes()
       .then((snapshot) => {
-        if (active) setQuotes(snapshot.docs.map((item) => ({ id: item.id, ...item.data() })));
+        if (active) setQuotes(snapshot.docs.map(toQuote));
       })
       .catch((error) => {
         console.error("Could not load quote requests", error);
@@ -75,7 +103,7 @@ function AdminDashboard() {
     };
   }, [user]);
 
-  async function handleLogin(event) {
+  async function handleLogin(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setMessage("");
@@ -93,7 +121,7 @@ function AdminDashboard() {
       setPassword("");
     } catch (error) {
       console.error("Admin sign-in failed", error);
-      setMessage(error.message || "Não foi possível iniciar sessão.");
+      setMessage((error instanceof Error && error.message) || "Não foi possível iniciar sessão.");
     } finally {
       setBusy(false);
     }
@@ -113,7 +141,7 @@ function AdminDashboard() {
     }
   }
 
-  async function updateStatus(quote, status) {
+  async function updateStatus(quote: Quote, status: string) {
     try {
       await updateDoc(doc(db, "quoteRequests", quote.id), {
         status,
@@ -126,7 +154,7 @@ function AdminDashboard() {
     }
   }
 
-  async function removeQuote(quote) {
+  async function removeQuote(quote: Quote) {
     if (!window.confirm(`Apagar o pedido de ${quote.name}? Esta ação não pode ser desfeita.`)) return;
     try {
       await deleteDoc(doc(db, "quoteRequests", quote.id));
@@ -165,7 +193,7 @@ function AdminDashboard() {
                 autoComplete="current-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                minLength="8"
+                minLength={8}
                 required
               />
             </label>
