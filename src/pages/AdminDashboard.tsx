@@ -5,29 +5,12 @@ import {
   signOut,
   type User,
 } from "firebase/auth";
-import {
-  collection,
-  deleteDoc,
-  doc,
-  getDocs,
-  limit,
-  orderBy,
-  type QueryDocumentSnapshot,
-  query,
-  serverTimestamp,
-  Timestamp,
-  updateDoc,
-  where,
-} from "firebase/firestore";
 import { type SubmitEvent, useEffect, useState } from "react";
-import { adminEmail, auth, db, sendEmailVerification } from "../lib/firebase";
+import { adminEmail, auth, sendEmailVerification } from "../lib/firebase";
 import { serviceLabels, statusLabels } from "../lib/quoteConstants";
-import { type Quote, quoteSchema } from "../schemas/quote";
+import { deleteExpiredQuotes, deleteQuote, listQuotes, updateQuoteStatus } from "../lib/quotes";
+import type { Quote } from "../schemas/quote";
 import "./AdminDashboard.css";
-
-function toQuote(item: QueryDocumentSnapshot): Quote {
-  return quoteSchema.parse({ ...item.data(), id: item.id });
-}
 
 function AdminDashboard() {
   const [user, setUser] = useState<User | null>(null);
@@ -48,16 +31,13 @@ function AdminDashboard() {
     let active = true;
     setBusy(true);
     async function loadQuotes() {
-      const expired = await getDocs(
-        query(collection(db, "quoteRequests"), where("expiresAt", "<=", Timestamp.now()), limit(500)),
-      );
-      await Promise.all(expired.docs.map((item) => deleteDoc(item.ref)));
-      return getDocs(query(collection(db, "quoteRequests"), orderBy("createdAt", "desc"), limit(100)));
+      await deleteExpiredQuotes();
+      return listQuotes();
     }
 
     loadQuotes()
-      .then((snapshot) => {
-        if (active) setQuotes(snapshot.docs.map(toQuote));
+      .then((loaded) => {
+        if (active) setQuotes(loaded);
       })
       .catch((error) => {
         console.error("Could not load quote requests", error);
@@ -113,10 +93,7 @@ function AdminDashboard() {
 
   async function updateStatus(quote: Quote, status: string) {
     try {
-      await updateDoc(doc(db, "quoteRequests", quote.id), {
-        status,
-        updatedAt: serverTimestamp(),
-      });
+      await updateQuoteStatus(quote.id, status);
       setQuotes((current) => current.map((item) => (item.id === quote.id ? { ...item, status } : item)));
     } catch (error) {
       console.error("Could not update quote request", error);
@@ -127,7 +104,7 @@ function AdminDashboard() {
   async function removeQuote(quote: Quote) {
     if (!window.confirm(`Apagar o pedido de ${quote.name}? Esta ação não pode ser desfeita.`)) return;
     try {
-      await deleteDoc(doc(db, "quoteRequests", quote.id));
+      await deleteQuote(quote.id);
       setQuotes((current) => current.filter((item) => item.id !== quote.id));
     } catch (error) {
       console.error("Could not delete quote request", error);

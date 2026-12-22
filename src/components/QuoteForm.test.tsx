@@ -1,13 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
-import { submitQuote } from "../lib/firebase";
+import { createQuote } from "../lib/quotes";
 import QuoteForm from "./QuoteForm";
 
-vi.mock("../lib/firebase", () => ({ submitQuote: vi.fn() }));
+vi.mock("../lib/quotes", () => ({ createQuote: vi.fn() }));
 
 beforeEach(() => {
-  vi.mocked(submitQuote).mockReset();
+  vi.mocked(createQuote).mockReset();
 });
 
 async function fillRequiredFields() {
@@ -28,7 +28,7 @@ test("envia o pedido e confirma ao utilizador", async () => {
   await user.click(screen.getByRole("button", { name: /enviar pedido/i }));
 
   expect(await screen.findByText(/pedido enviado/i)).toBeInTheDocument();
-  expect(submitQuote).toHaveBeenCalledExactlyOnceWith({
+  expect(createQuote).toHaveBeenCalledExactlyOnceWith({
     clientType: "particular",
     name: "Ana Silva",
     company: "",
@@ -43,7 +43,7 @@ test("envia o pedido e confirma ao utilizador", async () => {
 
 test("avisa quando o envio falha e mantém os dados preenchidos", async () => {
   vi.spyOn(console, "error").mockImplementationOnce(() => {});
-  vi.mocked(submitQuote).mockRejectedValue(new Error("offline"));
+  vi.mocked(createQuote).mockRejectedValue(new Error("offline"));
   render(<QuoteForm />);
   const user = await fillRequiredFields();
 

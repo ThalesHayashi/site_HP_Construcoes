@@ -23,8 +23,8 @@ function QuoteForm() {
     setIsSubmitting(true);
     setStatus("");
     try {
-      const { submitQuote } = await import("../lib/firebase");
-      await submitQuote({
+      const { createQuote } = await import("../lib/quotes");
+      await createQuote({
         clientType,
         name: readText(data, "name").trim(),
         company: clientType === "empresa" ? readText(data, "company").trim() : "",

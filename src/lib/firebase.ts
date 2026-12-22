@@ -1,8 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, sendEmailVerification } from "firebase/auth";
-import { addDoc, collection, getFirestore, serverTimestamp, Timestamp } from "firebase/firestore";
-import type { QuoteInput } from "../schemas/quote";
-import { privacyNoticeVersion } from "./quoteConstants";
+import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -16,16 +14,5 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const adminEmail = import.meta.env.VITE_ADMIN_EMAIL?.trim().toLowerCase();
-
-export async function submitQuote(quote: QuoteInput) {
-  return addDoc(collection(db, "quoteRequests"), {
-    ...quote,
-    privacyNoticeVersion,
-    privacyNoticeAccepted: true,
-    status: "new",
-    createdAt: serverTimestamp(),
-    expiresAt: Timestamp.fromDate(new Date(Date.now() + 730 * 24 * 60 * 60 * 1000)),
-  });
-}
 
 export { sendEmailVerification };
