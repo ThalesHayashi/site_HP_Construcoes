@@ -9,7 +9,13 @@ type Props = {
 };
 
 function ExpiredNotice({ ids, countFailed, deleting, onDelete }: Props) {
-  if (countFailed) return <p className="admin-message">Não foi possível verificar os prazos de conservação.</p>;
+  if (countFailed) {
+    return (
+      <p className="admin-message" role="status">
+        Não foi possível verificar os prazos de conservação.
+      </p>
+    );
+  }
   if (ids.length === 0) return null;
 
   function confirmDelete() {

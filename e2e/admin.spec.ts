@@ -367,6 +367,23 @@ test("um pedido da segunda página muda de estado e pode ser apagado", async ({ 
   await expect.poll(stored).toBeUndefined();
 });
 
+test("sem rede, carregar mais mostra o erro e não dá a lista por completa", async ({ page, context }) => {
+  await seedMany(101);
+  await openDashboard(page);
+  await expect(cards(page)).toHaveCount(100);
+
+  await context.setOffline(true);
+  await loadMore(page).click();
+  await expect(page.getByText("Não foi possível carregar mais pedidos.")).toBeVisible({ timeout: 20_000 });
+  await expect(cards(page)).toHaveCount(100);
+  await expect(loadMore(page)).toBeVisible();
+
+  await context.setOffline(false);
+  await loadMore(page).click();
+  await expect(cards(page)).toHaveCount(101, { timeout: 20_000 });
+  await expect(loadMore(page)).toHaveCount(0);
+});
+
 /** Uma conta por verificar entra, recebe o novo link e confirma o e-mail noutro lado. */
 async function verifyAfterSignIn(page: Page) {
   await seedQuote({ name: "Escondido" });

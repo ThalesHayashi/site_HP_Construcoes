@@ -9,8 +9,8 @@ export const quoteKeys = {
   expired: (uid: string) => [...quoteKeys.all, "expired", uid] as const,
 };
 
-// Sem repetições nem atualizações automáticas. "always": sem rede, o pedido segue na mesma para o Firestore,
-// que o resolve à sua maneira, em vez de ficar em pausa na biblioteca.
+// Sem repetições nem atualizações automáticas. "always": sem rede, o pedido segue na mesma para o Firestore, em vez de
+// ficar em pausa na biblioteca. As leituras vão ao servidor e falham; as escritas esperam pela rede.
 export const createAdminQueryClient = () =>
   new QueryClient({
     defaultOptions: {
@@ -60,6 +60,15 @@ export function useQuotes(uid: string, onError: (message: string) => void) {
     if (interrupted === "all") list.refetch();
   }
 
+  // Retira os apagados em bloco e relê a lista. Um "carregar mais" interrompido é retomado depois.
+  async function discard(ids: string[]) {
+    const interrupted = await patchList(queryClient, queryKey, (quotes) =>
+      quotes.filter((item) => !ids.includes(item.id)),
+    );
+    await list.refetch();
+    if (interrupted === "more") await list.fetchNextPage();
+  }
+
   const statusChange = useMutation({
     mutationFn: ({ id, status }: { id: string; status: string }) => updateQuoteStatus(id, status),
     onSuccess: (_result, { id, status }) =>
@@ -88,6 +97,8 @@ export function useQuotes(uid: string, onError: (message: string) => void) {
     isLoading: list.isPending,
     hasMore: list.hasNextPage,
     isLoadingMore: list.isFetchingNextPage,
+    isFetching: list.isFetching,
+    discard,
     loadMore: () => {
       if (list.isFetching) return;
       onError("");

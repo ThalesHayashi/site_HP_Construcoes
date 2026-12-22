@@ -14,11 +14,9 @@ type Props = {
 };
 
 function QuoteList({ user, message, onError }: Props) {
-  const { quotes, isLoading, hasMore, isLoadingMore, loadMore, updateStatus, removeQuote } = useQuotes(
-    user.uid,
-    onError,
-  );
-  const expired = useExpiredQuotes(user.uid, onError);
+  const { quotes, isLoading, hasMore, isLoadingMore, isFetching, loadMore, updateStatus, removeQuote, discard } =
+    useQuotes(user.uid, onError);
+  const expired = useExpiredQuotes(user.uid, onError, discard);
   const returnFocus = useReturnFocus();
   const heading = useRef<HTMLHeadingElement>(null);
   const cards = useRef<HTMLDivElement>(null);
@@ -42,7 +40,9 @@ function QuoteList({ user, message, onError }: Props) {
   }
 
   function removeExpired(ids: string[]) {
-    expired.deleteExpired(ids, () => returnFocus(() => heading.current));
+    const button = document.activeElement;
+    returnFocus(() => (button?.isConnected ? undefined : heading.current));
+    expired.deleteExpired(ids);
   }
 
   return (
@@ -85,7 +85,7 @@ function QuoteList({ user, message, onError }: Props) {
         </div>
         {hasMore && (
           <div className="admin-load-more">
-            <button type="button" aria-disabled={isLoadingMore} onClick={showMore}>
+            <button type="button" aria-disabled={isFetching} onClick={showMore}>
               {isLoadingMore ? "A carregar mais pedidos..." : "Carregar mais pedidos"}
             </button>
           </div>
