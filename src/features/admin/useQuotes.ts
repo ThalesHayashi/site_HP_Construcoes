@@ -23,19 +23,13 @@ export const createAdminQueryClient = () =>
     },
   });
 
-type Options = {
-  uid: string;
-  enabled: boolean;
-  onError: (message: string) => void;
-};
-
-export function useQuotes({ uid, enabled, onError }: Options) {
+// Só para quem já é administrador: montar este hook lê os pedidos e apaga os expirados.
+export function useQuotes(uid: string, onError: (message: string) => void) {
   const queryClient = useQueryClient();
   const queryKey = quoteKeys.list(uid);
 
   const list = useQuery({
     queryKey,
-    enabled,
     queryFn: async () => {
       const cache = queryClient.getQueryCache();
       const started = cache.find({ queryKey });
@@ -81,9 +75,6 @@ export function useQuotes({ uid, enabled, onError }: Options) {
     quotes: list.data ?? [],
     isLoading: list.isPending,
     updateStatus: (quote: Quote, status: string) => statusChange.mutate({ id: quote.id, status }),
-    removeQuote: (quote: Quote) => {
-      if (!window.confirm(`Apagar o pedido de ${quote.name}? Esta ação não pode ser desfeita.`)) return;
-      removal.mutate(quote.id);
-    },
+    removeQuote: (quote: Quote) => removal.mutate(quote.id),
   };
 }
