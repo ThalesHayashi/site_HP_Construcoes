@@ -8,9 +8,12 @@ Site de apresentação com pedidos de orçamento e painel administrativo. Interf
 npm run dev         # servidor local
 npm run build       # build para dist/
 npm test            # Vitest, uma execução (npm run test:watch para observar)
-npm run test:e2e    # Playwright, com servidor próprio e Firebase falso
+npm run test:rules  # firestore.rules, no emulador (precisa de Java)
+npm run test:e2e    # Playwright, no emulador; aceita filtro: npm run test:e2e -- quote
 npm run lint        # Biome (npm run lint:fix corrige)
 npm run typecheck   # tsc
+npm run check       # tudo acima, mais o build
+npm run baseline    # mede build, bundle e consultas (docs/BASELINE.md)
 ```
 
 ## Stack
@@ -34,7 +37,9 @@ src/
   pages/         painel administrativo e política de privacidade
   lib/           Firebase
   test/          setup do Vitest e do MSW
-e2e/             testes Playwright
+e2e/             testes Playwright e capturas de referência (Windows)
+tests/rules/     testes de firestore.rules
+scripts/         emuladores e baseline
 firestore.rules  validação e autorização dos dados
 ```
 
