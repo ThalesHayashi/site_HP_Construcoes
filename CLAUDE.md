@@ -30,8 +30,8 @@ O código original é `.jsx`; arquivo novo é `.ts`/`.tsx`. O typecheck não ver
 
 ```text
 src/
-  App.jsx        rotas, por pathname: /, /admin, /privacidade
-  main.jsx       entrada React
+  App.tsx        rotas, por pathname: /, /admin, /privacidade
+  main.tsx       entrada React
   styles.css     tokens de cor e estilos globais
   components/    seções da landing, cada uma com o seu .css
   pages/         painel administrativo e política de privacidade

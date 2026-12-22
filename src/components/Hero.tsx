@@ -1,4 +1,4 @@
-import ArrowIcon from "./ArrowIcon.jsx";
+import ArrowIcon from "./ArrowIcon";
 import "./Hero.css";
 
 function Hero() {

@@ -1,15 +1,15 @@
 import { lazy, Suspense } from "react";
-import Demolition from "./components/Demolition.jsx";
-import Footer from "./components/Footer.jsx";
-import Header from "./components/Header.jsx";
-import Hero from "./components/Hero.jsx";
-import Questions from "./components/Questions.jsx";
-import QuoteForm from "./components/QuoteForm.jsx";
-import Services from "./components/Services.jsx";
-import TerrainFactors from "./components/TerrainFactors.jsx";
-import PrivacyPolicy from "./pages/PrivacyPolicy.jsx";
+import Demolition from "./components/Demolition";
+import Footer from "./components/Footer";
+import Header from "./components/Header";
+import Hero from "./components/Hero";
+import Questions from "./components/Questions";
+import QuoteForm from "./components/QuoteForm";
+import Services from "./components/Services";
+import TerrainFactors from "./components/TerrainFactors";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
 
-const AdminDashboard = lazy(() => import("./pages/AdminDashboard.jsx"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 
 function App() {
   if (window.location.pathname === "/admin") {
@@ -27,7 +27,7 @@ function App() {
         Saltar para o conteúdo
       </a>
       <Header />
-      <main id="main-content" tabIndex="-1">
+      <main id="main-content" tabIndex={-1}>
         <Hero />
         <Services />
         <TerrainFactors />

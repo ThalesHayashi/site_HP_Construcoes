@@ -1,5 +1,5 @@
 import { useState } from "react";
-import ArrowIcon from "./ArrowIcon.jsx";
+import ArrowIcon from "./ArrowIcon";
 import "./QuoteForm.css";
 
 const serviceOptions = [

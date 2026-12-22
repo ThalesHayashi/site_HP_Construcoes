@@ -27,7 +27,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/components/Header.jsx"],
+      "includes": ["src/components/Header.tsx"],
       "linter": {
         "rules": {
           "a11y": {

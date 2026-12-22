@@ -55,8 +55,8 @@ src/
   components/  Secções e componentes reutilizáveis
   lib/         Inicialização e operações Firebase
   pages/       Painel administrativo e política de privacidade
-  App.jsx      Rotas da aplicação
-  main.jsx     Entrada React
+  App.tsx      Rotas da aplicação
+  main.tsx     Entrada React
 public/        Assets estáticos copiados para o build
 ```
 
