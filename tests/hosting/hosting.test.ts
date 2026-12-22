@@ -30,14 +30,14 @@ test.each(["/assets/nao-existe.js", "/assets/nao-existe.css"])("responde 404 em 
   expect((await get(path)).status).toBe(404);
 });
 
-test.each(["/hp-logo.png", "/favicon.svg", "/robots.txt"])("guarda %s por uma hora", async (path) => {
+test.each(["/hp-logo.webp", "/favicon.svg", "/robots.txt"])("guarda %s por uma hora", async (path) => {
   const response = await get(path);
   expect(response.status).toBe(200);
   expect(response.headers.get("cache-control")).toBe("public,max-age=3600");
 });
 
 describe("cabeçalhos de segurança", () => {
-  test.each(["/", `/assets/${asset}`, "/hp-logo.png", "/assets/nao-existe.js"])("acompanham %s", async (path) => {
+  test.each(["/", `/assets/${asset}`, "/hp-logo.webp", "/assets/nao-existe.js"])("acompanham %s", async (path) => {
     const { headers } = await get(path);
     expect(headers.get("x-content-type-options")).toBe("nosniff");
     expect(headers.get("referrer-policy")).toBe("strict-origin-when-cross-origin");
