@@ -52,11 +52,13 @@ function AdminLogin({
             Recuperar palavra-passe
           </button>
         </div>
-        {message && (
-          <p className="admin-message" role="status">
-            {message}
-          </p>
-        )}
+        <div aria-live="polite">
+          {message && (
+            <p className="admin-message" role="status">
+              {message}
+            </p>
+          )}
+        </div>
       </div>
     </main>
   );

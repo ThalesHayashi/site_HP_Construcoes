@@ -163,6 +163,15 @@
   box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 16%);
 }
 
+/* Nas cores forçadas a sombra e a cor da borda do foco desaparecem: sem isto não sobrava sinal nenhum. */
+@media (forced-colors: active) {
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus {
+    outline: 2px solid Highlight;
+  }
+}
+
 .form-field select {
   cursor: pointer;
 }

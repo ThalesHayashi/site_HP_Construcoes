@@ -117,3 +117,14 @@ test("o nome de empresa preenchido não segue num pedido de particular", async (
     expect.objectContaining({ clientType: "particular", company: "" }),
   );
 });
+
+test("a região que anuncia o resultado existe antes da mensagem", async () => {
+  const { container } = render(<QuoteForm />);
+  const region = container.querySelector('[aria-live="polite"]');
+  expect(region).toBeEmptyDOMElement();
+
+  const user = await fillRequiredFields();
+  await user.click(screen.getByRole("button", { name: /enviar pedido/i }));
+
+  expect(await screen.findByRole("status")).toBe(region?.firstElementChild);
+});

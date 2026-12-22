@@ -63,21 +63,25 @@ function QuoteList({ user, message, onError }: Props) {
             </button>
           </div>
         </header>
-        {message && (
-          <p className="admin-message" role="status">
-            {message}
-          </p>
-        )}
+        <div aria-live="polite">
+          {message && (
+            <p className="admin-message" role="status">
+              {message}
+            </p>
+          )}
+        </div>
         <ExpiredNotice
           ids={expired.ids}
           countFailed={expired.countFailed}
           deleting={expired.deleting}
           onDelete={removeExpired}
         />
-        {isLoading && <p role="status">A carregar pedidos...</p>}
-        {!isLoading && !hasMore && quotes.length === 0 && (
-          <p className="admin-empty">Ainda não há pedidos registados.</p>
-        )}
+        <div aria-live="polite">
+          {isLoading && <p role="status">A carregar pedidos...</p>}
+          {!isLoading && !hasMore && quotes.length === 0 && (
+            <p className="admin-empty">Ainda não há pedidos registados.</p>
+          )}
+        </div>
         <div className="admin-quote-list" ref={cards}>
           {quotes.map((quote) => (
             <QuoteCard key={quote.id} quote={quote} onStatusChange={updateStatus} onRemove={remove} />

@@ -139,11 +139,14 @@ function QuoteForm() {
               </span>
             </label>
             <FieldError name="privacyNoticeAccepted" error={errors.privacyNoticeAccepted} />
-            {status && (
-              <p className="form-status" role="status">
-                {status}
-              </p>
-            )}
+            {/* A região fica sempre no DOM: um leitor de ecrã só anuncia o que entra numa que já existia. */}
+            <div aria-live="polite">
+              {status && (
+                <p className="form-status" role="status">
+                  {status}
+                </p>
+              )}
+            </div>
           </form>
         </div>
       </div>

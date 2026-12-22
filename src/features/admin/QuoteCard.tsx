@@ -13,11 +13,14 @@ function QuoteCard({ quote, onStatusChange, onRemove }: Props) {
     onRemove(quote);
   }
 
+  // Com nome, o leitor de ecrã diz de que pedido são o "Estado" e o "Apagar pedido".
   return (
-    <article className="admin-quote-card" id={`quote-${quote.id}`}>
+    <article className="admin-quote-card" id={`quote-${quote.id}`} aria-labelledby={`quote-${quote.id}-name`}>
       <div className="admin-quote-heading">
         <div>
-          <h2 tabIndex={-1}>{quote.name}</h2>
+          <h2 id={`quote-${quote.id}-name`} tabIndex={-1}>
+            {quote.name}
+          </h2>
           <p>
             {quote.clientType === "empresa" ? quote.company : "Particular"} · {quote.location}
           </p>
