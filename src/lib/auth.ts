@@ -1,5 +1,5 @@
 import {
-  onAuthStateChanged,
+  onIdTokenChanged,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
@@ -10,7 +10,35 @@ import { adminEmail, auth } from "./firebase";
 
 export type { User };
 
-export const observeSession = (onChange: (user: User | null) => void) => onAuthStateChanged(auth, onChange);
+// O token pode ser anterior à verificação do e-mail, e é ele que as regras leem.
+async function hasStaleVerification(user: User): Promise<boolean> {
+  if (!user.emailVerified) return false;
+  try {
+    return (await user.getIdTokenResult()).claims.email_verified !== true;
+  } catch {
+    return false;
+  }
+}
+
+// onIdTokenChanged e não onAuthStateChanged: entrar de novo com a mesma conta não muda o uid, mas troca o utilizador.
+export function observeSession(onChange: (user: User | null) => void) {
+  const refreshed = new WeakSet<User>();
+  let latest = 0;
+  let active = true;
+  const unsubscribe = onIdTokenChanged(auth, async (user) => {
+    const turn = ++latest;
+    if (user && !refreshed.has(user) && (await hasStaleVerification(user))) {
+      // Uma só vez por utilizador: renovar o token volta a chamar este observador.
+      refreshed.add(user);
+      await user.getIdToken(true).catch((error) => console.error("Could not refresh the session token", error));
+    }
+    if (active && turn === latest) onChange(user);
+  });
+  return () => {
+    active = false;
+    unsubscribe();
+  };
+}
 
 export async function signIn(email: string, password: string): Promise<User> {
   const credential = await signInWithEmailAndPassword(auth, email, password);

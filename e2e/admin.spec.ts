@@ -8,7 +8,6 @@ import { expect, test } from "./support/fixtures";
 test.use({ timezoneId: "Europe/Lisbon" });
 
 const emailBox = (page: Page) => page.getByRole("textbox", { name: "E-mail" });
-const passwordBox = (page: Page) => page.getByLabel("Palavra-passe", { exact: true });
 const dashboard = (page: Page) => page.getByRole("heading", { name: "Pedidos de orçamento" });
 const cards = (page: Page) => page.getByRole("article");
 const card = (page: Page, name: string) => cards(page).filter({ has: page.getByRole("heading", { name }) });
@@ -54,13 +53,18 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/admin");
 });
 
-// Comportamento atual, defeito conhecido: a mensagem é o erro técnico do Firebase, em inglês.
-test("palavra-passe errada não dá acesso", async ({ page }) => {
-  const { email } = await createAccount();
-  await signIn(page, { email, password: randomUUID() });
-  await expect(page.getByRole("status")).toHaveText("Firebase: Error (auth/wrong-password).");
-  await expect(dashboard(page)).toHaveCount(0);
-});
+// O mesmo texto nos dois casos: não diz se a conta existe.
+for (const [caseName, exists] of [
+  ["palavra-passe errada", true],
+  ["conta inexistente", false],
+] as const) {
+  test(`${caseName} não dá acesso e mostra a mensagem de credenciais`, async ({ page }) => {
+    if (exists) await createAccount();
+    await signIn(page, { email: adminEmail, password: randomUUID() });
+    await expect(page.getByRole("status")).toHaveText("E-mail ou palavra-passe incorretos.");
+    await expect(dashboard(page)).toHaveCount(0);
+  });
+}
 
 test("uma conta que não é a do administrador é recusada e fica sem sessão", async ({ page }) => {
   await seedQuote();
@@ -363,37 +367,47 @@ test("um pedido da segunda página muda de estado e pode ser apagado", async ({ 
   await expect.poll(stored).toBeUndefined();
 });
 
-// Comportamento atual, defeito conhecido: depois de verificar o e-mail, entrar de novo na mesma aba não faz nada
-// (fica no login, sem mensagem); só um reload posterior abre o painel.
-test("verificar o e-mail e entrar de novo na mesma aba fica no login sem explicação", async ({ page }) => {
+/** Uma conta por verificar entra, recebe o novo link e confirma o e-mail noutro lado. */
+async function verifyAfterSignIn(page: Page) {
   await seedQuote({ name: "Escondido" });
   const account = await createAccount({ verified: false });
   await signIn(page, account);
   await expect(page.getByRole("status")).toContainText("Enviámos um novo link");
-
   await verifyAccount(account.localId);
-  await signIn(page, account);
-  await expect(passwordBox(page)).toHaveValue("");
-  await expect(page.getByRole("button", { name: "Iniciar sessão" })).toBeEnabled();
-  await expect(page.getByRole("status")).toHaveCount(0);
-  await expect(dashboard(page)).toHaveCount(0);
+  return account;
+}
 
-  await page.reload();
+test("verificar o e-mail e entrar de novo na mesma aba abre o painel com os pedidos", async ({ page }) => {
+  const account = await verifyAfterSignIn(page);
+  await signIn(page, account);
+  await expect(dashboard(page)).toBeVisible();
   await expect(card(page, "Escondido")).toBeVisible();
 });
 
-// Comportamento atual, defeito conhecido: recarregar depois de verificar abre o painel com a sessão antiga, que as
-// regras ainda consideram por verificar: aparece erro de acesso e nenhum pedido.
-test("verificar o e-mail e recarregar a página mostra erro ao carregar os pedidos", async ({ page }) => {
-  await seedQuote({ name: "Escondido" });
-  const account = await createAccount({ verified: false });
-  await signIn(page, account);
-  await expect(page.getByRole("status")).toContainText("Enviámos um novo link");
-
-  await verifyAccount(account.localId);
+test("verificar o e-mail e recarregar a página abre o painel com os pedidos", async ({ page }) => {
+  await verifyAfterSignIn(page);
   await page.reload();
-  await expect(page.getByRole("status")).toHaveText(
-    "Não foi possível carregar os pedidos. Confirme se a conta tem acesso de administrador.",
-  );
-  await expect(cards(page)).toHaveCount(0);
+  await expect(card(page, "Escondido")).toBeVisible();
+  await expect(page.getByRole("status")).toHaveCount(0);
+});
+
+test("recarregar com sessão válida não mostra o início de sessão pelo meio", async ({ page }) => {
+  await seedQuote({ name: "Ana" });
+  await openDashboard(page);
+  // Regista se o botão chegou a existir, mesmo que por um só instante.
+  await page.addInitScript(() => {
+    new MutationObserver((records) => {
+      const added = records.flatMap((record) => [...record.addedNodes]);
+      if (added.some((node) => node.textContent?.includes("Iniciar sessão"))) {
+        document.documentElement.dataset.login = "shown";
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.reload();
+  await expect(card(page, "Ana")).toBeVisible();
+  await expect(page.locator("html")).not.toHaveAttribute("data-login");
+
+  // Controlo: o registo funciona quando o início de sessão aparece mesmo.
+  await page.getByRole("button", { name: "Terminar sessão" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-login", "shown");
 });

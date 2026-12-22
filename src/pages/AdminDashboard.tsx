@@ -13,6 +13,8 @@ function AdminPanel() {
   const [message, setMessage] = useState("");
   const login = useLogin(setMessage);
 
+  if (user === undefined) return <main className="admin-page">A carregar painel...</main>;
+
   if (!user?.emailVerified || !isAdmin(user)) {
     return <AdminLogin {...login} message={message} />;
   }
